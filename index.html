@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Check Ponto v5.0 - Smart Edition</title>
+    <title>Check Ponto v5.2 - Smart Edition</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
@@ -41,6 +41,8 @@
         .aba-card { background: rgba(20, 25, 55, 0.7); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius); padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 20px; }
         .aba-card .aba-title { font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: 800; letter-spacing: 1px; margin: 0 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 10px; }
         .aba-card .aba-title i { color: var(--primary); font-size: 1rem; }
+        .aba-card .aba-title.tem-faltas { color: #ef4444 !important; border-bottom-color: rgba(239, 68, 68, 0.3) !important; }
+        .aba-card .aba-title.tem-faltas i { color: #ef4444 !important; }
         .stat-box { border-bottom: 4px solid rgba(255,255,255,0.1); padding: 12px 15px; border-radius: 12px; background: rgba(255,255,255,0.02); }
         .stat-box.blue { border-bottom-color: #39C6FF; }
         .stat-box.purple { border-bottom-color: #7B2EFF; }
@@ -98,6 +100,10 @@
         .weekend-sun { background: rgba(123, 46, 255, 0.05); }
         .ferias-row { background: rgba(199, 125, 255, 0.08) !important; }
         .ferias-row td { color: #C77DFF !important; }
+        tr.dia-faltante td { background: rgba(239,68,68,0.10) !important; }
+        tr.dia-faltante td.hora-cell.vazia { color: #ef4444 !important; font-weight: 700; }
+        tr.dia-incompleto td { background: rgba(245,158,11,0.07) !important; }
+        tr.dia-incompleto td.hora-cell.vazia { color: #f59e0b !important; }
         .hora-cell { font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
         .hora-cell.vazia { color: #475569; font-weight: 500; }
         .tabs-nav { display: flex; background: rgba(255,255,255,.03); padding: 6px; border-radius: 16px; gap: 4px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.04); flex-wrap: wrap; justify-content: center; }
@@ -237,52 +243,40 @@
         .backup-hint { margin-top: 14px; font-size: 0.7rem; color: #64748b; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
         .backup-hint i { color: var(--primary); margin-top: 2px; flex-shrink: 0; }
 
-        /* ===== NOVO: Resumo do Mês ===== */
-        .resumo-mes { background: linear-gradient(135deg, rgba(57,198,255,0.08), rgba(123,46,255,0.08)); border: 1px solid rgba(57,198,255,0.25); border-radius: 16px; padding: 18px 20px; margin-top: 20px; margin-bottom: 20px; }
-        .resumo-mes .rm-title { font-size: 0.75rem; text-transform: uppercase; color: var(--primary); font-weight: 800; letter-spacing: 1px; margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px; }
-        .resumo-mes .rm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-        .rm-item { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 8px; text-align: center; }
-        .rm-item .rm-label { font-size: 0.6rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-        .rm-item .rm-value { font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
-        .rm-item.warn { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.08); }
-        .rm-item.warn .rm-value { color: #f59e0b; }
-        .rm-item.ok { border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.08); }
-        .rm-item.ok .rm-value { color: #10b981; }
-        .rm-saldo { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); }
-        .rm-saldo .rm-saldo-label { font-size: 0.75rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
-        .rm-saldo .rm-saldo-value { font-size: 1.8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-        .rm-saldo.positive { border-color: rgba(16,185,129,0.4); background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(57,198,255,0.1)); }
-        .rm-saldo.positive .rm-saldo-value { color: #10b981; text-shadow: 0 0 15px rgba(16,185,129,0.4); }
-        .rm-saldo.negative { border-color: rgba(239,68,68,0.4); background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(123,46,255,0.1)); }
-        .rm-saldo.negative .rm-saldo-value { color: #ef4444; text-shadow: 0 0 15px rgba(239,68,68,0.4); }
-        .rm-saldo.neutral .rm-saldo-value { color: #94a3b8; }
-        .rm-alertas { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-        .rm-alerta { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; padding: 8px 12px; border-radius: 10px; font-weight: 700; }
-        .rm-alerta.warn { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; }
-        .rm-alerta.danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
-        .rm-alerta.ok { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
-        .rm-alerta i { font-size: 0.85rem; }
-
-        /* ===== NOVO: Recebimentos do Ano ===== */
-        .recebimentos-box { background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(57,198,255,0.08)); border: 1px solid rgba(16,185,129,0.3); border-radius: 16px; padding: 18px 20px; margin-top: 20px; margin-bottom: 20px; }
-        .recebimentos-box .rc-title { font-size: 0.75rem; text-transform: uppercase; color: #10b981; font-weight: 800; letter-spacing: 1px; margin: 0 0 14px 0; display: flex; align-items: center; gap: 8px; }
-        .rc-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-        .rc-input-row select, .rc-input-row input { width: 100%; padding: 12px 14px; font-size: 0.9rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #fff; font-weight: 700; font-family: inherit; height: 46px; }
-        .rc-input-row select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer; }
-        .rc-input-row select:focus, .rc-input-row input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 12px rgba(16,185,129,0.3); }
-        .rc-input-row select option { background: #0B1026; color: #fff; }
-        .rc-save-btn { width: 100%; background: linear-gradient(135deg, #10b981, #39C6FF); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(16,185,129,0.3); }
-        .rc-save-btn:hover { box-shadow: 0 0 25px rgba(16,185,129,0.6); transform: translateY(-1px); }
-        .rc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-        .rc-stat { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 10px; text-align: center; }
-        .rc-stat .rc-stat-label { font-size: 0.6rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-        .rc-stat .rc-stat-value { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #10b981; }
-        .rc-stat.media .rc-stat-value { color: #39C6FF; }
-        .rc-info { font-size: 0.7rem; color: #64748b; margin-top: 10px; text-align: center; font-style: italic; }
+        /* ===== Recebimentos ===== */
+        .rec-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(57,198,255,0.06)); border: 1px solid rgba(16,185,129,0.25); border-radius: 16px; padding: 12px 16px; }
+        .rec-ano-display { font-size: 1.8rem; font-weight: 900; letter-spacing: 2px; background: linear-gradient(90deg,#10b981,#39C6FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .rec-nav-btn { background: rgba(16,185,129,0.1); color: #10b981; border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; transition: all 0.25s ease; }
+        .rec-nav-btn:hover { background: rgba(16,185,129,0.2); box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+        .rec-tabela { width: 100%; border-collapse: collapse; }
+        .rec-tabela th { background: rgba(16,185,129,0.12); padding: 12px 8px; font-size: 0.7rem; text-transform: uppercase; font-weight: 800; text-align: center; border-bottom: 2px solid rgba(16,185,129,0.3); }
+        .rec-tabela th.bruto-col { color: #39C6FF; }
+        .rec-tabela th.liquido-col { color: #10b981; }
+        .rec-tabela td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); text-align: center; font-size: 0.85rem; }
+        .rec-tabela td.mes-nome { font-weight: 700; text-align: left; padding-left: 16px; color: #cbd5e1; }
+        .rec-tabela tr.linha-13 td { background: rgba(199,125,255,0.06); border-top: 1px solid rgba(199,125,255,0.25); }
+        .rec-tabela tr.linha-13 td.mes-nome { color: #C77DFF; }
+        .rec-tabela .rec-input { width: 100%; max-width: 180px; padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; font-weight: 700; font-size: 0.9rem; text-align: right; font-variant-numeric: tabular-nums; font-family: inherit; transition: all 0.2s ease; }
+        .rec-tabela .rec-input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 12px rgba(16,185,129,0.3); background: rgba(16,185,129,0.05); }
+        .rec-tabela .rec-input.bruto { border-color: rgba(57,198,255,0.25); }
+        .rec-tabela .rec-input.bruto:focus { border-color: #39C6FF; box-shadow: 0 0 12px rgba(57,198,255,0.3); background: rgba(57,198,255,0.05); }
+        .rec-tabela .rec-input.liquido { border-color: rgba(16,185,129,0.25); }
+        .rec-tabela tr.rec-total-row td { background: linear-gradient(135deg, rgba(57,198,255,0.12), rgba(199,125,255,0.12)); border-top: 2px solid rgba(199,125,255,0.4); border-bottom: none; padding: 14px 8px; font-size: 1rem; font-weight: 900; }
+        .rec-tabela tr.rec-total-row td.total-label { text-align: left; padding-left: 16px; color: #C77DFF; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; }
+        .rec-tabela tr.rec-total-row td.total-valor-bruto { color: #39C6FF; text-shadow: 0 0 15px rgba(57,198,255,0.4); }
+        .rec-tabela tr.rec-total-row td.total-valor-liquido { color: #C77DFF; text-shadow: 0 0 15px rgba(199,125,255,0.4); }
+        .rec-tabela tr.rec-media-row td { background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(57,198,255,0.12)); border-top: 2px solid rgba(16,185,129,0.4); border-bottom: none; padding: 14px 8px; font-size: 1rem; font-weight: 900; }
+        .rec-tabela tr.rec-media-row td.media-label { text-align: left; padding-left: 16px; color: #10b981; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; }
+        .rec-tabela tr.rec-media-row td.media-valor-bruto { color: #39C6FF; text-shadow: 0 0 15px rgba(57,198,255,0.4); }
+        .rec-tabela tr.rec-media-row td.media-valor-liquido { color: #10b981; text-shadow: 0 0 15px rgba(16,185,129,0.4); }
+        .rec-footer-actions { display: flex; justify-content: center; margin-top: 18px; }
+        .rec-btn-salvar { background: linear-gradient(135deg, #10b981, #39C6FF); color: #fff; border: none; padding: 14px 34px; border-radius: 12px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 18px rgba(16,185,129,0.35); transition: all 0.3s ease; }
+        .rec-btn-salvar:hover { box-shadow: 0 0 30px rgba(16,185,129,0.6); transform: translateY(-2px); }
+        .rec-info { font-size: 0.7rem; color: #64748b; margin-top: 14px; text-align: center; font-style: italic; line-height: 1.5; }
 
         @media (max-width: 992px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .relatorio-grid { grid-template-columns: repeat(2, 1fr); } .chart-grid-3 { grid-template-columns: 1fr; } .chart-grid-3 .chart-card-full { grid-column: 1; } .chart-card { padding: 14px; } .manual-fields { grid-template-columns: repeat(2, 1fr); } .compare-grid { grid-template-columns: repeat(3, 1fr); } }
-        @media (max-width: 768px) { body { padding: 8px; } .header-card { padding: 15px; gap: 12px; } .brand-title { font-size: 1.2rem; } .futuristic-logo { width: 42px; height: 42px; } .date-display-big { font-size: 1.4rem; letter-spacing: 1.5px; } .date-stepper-big { padding: 10px 12px; gap: 8px; } .date-stepper-big .btn-nav { font-size: 0.9rem; padding: 6px 12px; } .header-row-4 button { font-size: 0.7rem; padding: 8px 14px; } .header-summary-item .hs-value { font-size: 0.85rem; } .header-summary-item .hs-label { font-size: 0.5rem; } .tab-btn { font-size: 0.55rem; padding: 8px 4px; min-width: 35px; flex: 1 1 0; } .aba-card { padding: 14px; } .aba-card .aba-title { font-size: 0.65rem; } .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } .stat-box { padding: 10px 12px; } .stat-val { font-size: 1.2rem; } .stat-label { font-size: 0.55rem; } .stat-money { font-size: 0.7rem; } .compare-grid { grid-template-columns: 1fr; gap: 8px; } .compare-card .cmp-value { font-size: 1.2rem; } .relatorio-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } .relatorio-card { padding: 12px 8px; } .relatorio-card .q-total { font-size: 1.3rem; } .relatorio-card .q-label { font-size: 0.6rem; } .relatorio-card .q-money { font-size: 0.7rem; } .chart-card { padding: 12px; } .bio-container { max-width: 100%; } .fingerprint-btn { width: 100px; height: 100px; font-size: 3rem; } .punch-row { padding: 8px 12px; } .punch-row span { font-size: 0.75rem; } .punch-row strong { font-size: 0.9rem; } .saldo-dia { padding: 14px 16px; margin-top: 20px; } .saldo-dia .valor { font-size: 1.4rem; } .saldo-dia .label { font-size: 0.7rem; } .day-picker { gap: 6px; } .day-picker .day-nav-btn { width: 44px; font-size: 0.9rem; } .day-picker .day-center { padding: 10px 12px; gap: 8px; } .day-picker .day-center .day-number { font-size: 1.2rem; } .day-picker .day-center .day-number small { font-size: 0.75rem; } .day-picker .day-center .day-weekday { font-size: 0.6rem; } .day-picker .btn-hoje-quick { padding: 0 10px; font-size: 0.55rem; } .action-row { grid-template-columns: 1fr; } .btn-100-neon { padding: 10px 16px; font-size: 0.65rem; } .btn-ferias { padding: 10px 16px; font-size: 0.65rem; } .calendar-popover { width: 290px; } .manual-entry { padding: 14px 16px; } .manual-fields { grid-template-columns: repeat(2, 1fr); gap: 8px; } .manual-field input { padding: 8px 6px; font-size: 0.8rem; } .manual-actions { flex-direction: column; } .manual-actions button { width: 100%; justify-content: center; } .obs-container { padding: 12px 16px; } .obs-textarea { min-height: 80px; font-size: 0.8rem; } .footer-content { padding: 10px 20px; } .footer-text { font-size: 0.75rem; } table { min-width: 600px; } th { font-size: 0.6rem; padding: 8px 5px; } td { font-size: 0.7rem; padding: 6px 4px; } .config-section { padding: 16px; } .config-section-title { font-size: 0.7rem; } .config-grid { grid-template-columns: 1fr; gap: 12px; } .btn-save-config { padding: 12px 28px; font-size: 0.75rem; } .backup-actions { grid-template-columns: 1fr; } .previsao-total .prev-value { font-size: 1.3rem; } .mes-selector { flex-direction: column; align-items: stretch; gap: 8px; } .mes-selector label { text-align: center; } .resumo-mes .rm-grid { gap: 8px; } .rm-item .rm-value { font-size: 1rem; } .rm-saldo .rm-saldo-value { font-size: 1.4rem; } .rc-stats { gap: 8px; } .rc-stat .rc-stat-value { font-size: 1.1rem; } }
-        @media (max-width: 480px) { body { padding: 6px; } .header-card { padding: 12px; gap: 10px; } .brand-title { font-size: 1rem; } .futuristic-logo { width: 36px; height: 36px; } .version-tag { font-size: 0.5rem; padding: 1px 6px; } .date-display-big { font-size: 1.1rem; letter-spacing: 1px; } .date-stepper-big { padding: 8px 10px; gap: 6px; } .date-stepper-big .btn-nav { font-size: 0.8rem; padding: 5px 10px; } .header-row-4 button { font-size: 0.6rem; padding: 6px 10px; } .header-summary-item { padding: 8px 6px; } .header-summary-item .hs-value { font-size: 0.75rem; } .tab-btn { font-size: 0.48rem; padding: 6px 2px; min-width: 30px; } .aba-card { padding: 10px; } .aba-card .aba-title { font-size: 0.55rem; margin-bottom: 10px; padding-bottom: 6px; } .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .stat-box { padding: 8px 10px; } .stat-val { font-size: 1rem; } .stat-label { font-size: 0.5rem; } .stat-money { font-size: 0.6rem; } .compare-card { padding: 10px; } .compare-card .cmp-value { font-size: 1rem; } .compare-card .cmp-diff { font-size: 0.65rem; padding: 2px 8px; } .relatorio-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .relatorio-card { padding: 10px 6px; } .relatorio-card .q-total { font-size: 1.1rem; } .relatorio-card .q-label { font-size: 0.5rem; } .relatorio-card .q-money { font-size: 0.6rem; } .chart-card { padding: 10px; } .fingerprint-btn { width: 80px; height: 80px; font-size: 2.5rem; margin: 15px auto; } .punch-row { padding: 6px 10px; } .punch-row span { font-size: 0.65rem; } .punch-row strong { font-size: 0.8rem; } .saldo-dia { padding: 12px 14px; margin-top: 18px; } .saldo-dia .valor { font-size: 1.2rem; } .saldo-dia .label { font-size: 0.6rem; } .day-picker { gap: 5px; } .day-picker .day-nav-btn { width: 38px; font-size: 0.8rem; border-radius: 12px; } .day-picker .day-center { padding: 8px 10px; gap: 6px; border-radius: 12px; } .day-picker .day-center .day-number { font-size: 1rem; } .day-picker .day-center .day-number small { font-size: 0.65rem; } .day-picker .day-center .day-weekday { font-size: 0.55rem; letter-spacing: 0.5px; } .day-picker .day-center .day-badges { gap: 3px; } .badge-hoje, .badge-feriado, .badge-ferias { font-size: 0.5rem; padding: 1px 5px; } .day-picker .btn-hoje-quick { padding: 0 8px; font-size: 0.5rem; border-radius: 12px; } .btn-100-neon { padding: 8px 12px; font-size: 0.6rem; } .btn-100-neon .badge-off { font-size: 0.5rem; padding: 1px 6px; } .btn-ferias { padding: 8px 12px; font-size: 0.6rem; } .btn-ferias .badge-fer { font-size: 0.5rem; padding: 1px 6px; } .calendar-popover { width: 270px; padding: 12px; } .calendar-day { font-size: 0.7rem; border-radius: 8px; } .calendar-header .cal-month { font-size: 0.75rem; } .calendar-header .cal-nav { width: 26px; height: 26px; font-size: 0.6rem; } .calendar-weekdays span { font-size: 0.55rem; } .manual-entry { padding: 10px 12px; margin-top: 18px; } .manual-entry .manual-title { font-size: 0.65rem; margin-bottom: 10px; } .manual-fields { grid-template-columns: 1fr 1fr; gap: 6px; } .manual-field label { font-size: 0.55rem; } .manual-field input { padding: 6px 4px; font-size: 0.7rem; letter-spacing: 0.5px; } .manual-actions button { font-size: 0.65rem; padding: 8px 14px; } .footer-content { padding: 8px 16px; } .footer-text { font-size: 0.65rem; } .footer-brand { font-size: 0.6rem; } .toast { font-size: 0.7rem; padding: 8px 16px; bottom: 15px; } .obs-container { padding: 10px 12px; } .obs-textarea { min-height: 60px; font-size: 0.7rem; padding: 8px; } .btn-save-obs { font-size: 0.6rem; padding: 4px 12px; } table { min-width: 500px; } th { font-size: 0.5rem; padding: 6px 4px; } td { font-size: 0.6rem; padding: 4px 3px; } .readonly-badge { font-size: 0.55rem; padding: 3px 6px; } .config-section { padding: 12px; } .config-section-title { font-size: 0.65rem; } .config-field input, .config-field select { padding: 10px 12px; font-size: 0.85rem; height: 44px; } .btn-save-config { padding: 10px 22px; font-size: 0.7rem; } .backup-actions { grid-template-columns: 1fr; } .previsao-box { padding: 14px; } .previsao-linha { font-size: 0.75rem; padding: 6px 0; } .previsao-total .prev-value { font-size: 1.2rem; } .previsao-total .prev-label { font-size: 0.7rem; } .resumo-mes { padding: 14px; } .resumo-mes .rm-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; } .rm-item { padding: 8px 4px; } .rm-item .rm-value { font-size: 0.9rem; } .rm-item .rm-label { font-size: 0.5rem; } .rm-saldo { padding: 10px 12px; } .rm-saldo .rm-saldo-value { font-size: 1.2rem; } .rm-saldo .rm-saldo-label { font-size: 0.6rem; } .recebimentos-box { padding: 14px; } .rc-input-row { grid-template-columns: 1fr 1fr; gap: 6px; } .rc-input-row select, .rc-input-row input { padding: 10px 8px; font-size: 0.75rem; height: 42px; } .rc-stats { grid-template-columns: 1fr 1fr; gap: 6px; } .rc-stat { padding: 10px 6px; } .rc-stat .rc-stat-label { font-size: 0.5rem; } .rc-stat .rc-stat-value { font-size: 1rem; } }
+        @media (max-width: 768px) { body { padding: 8px; } .header-card { padding: 15px; gap: 12px; } .brand-title { font-size: 1.2rem; } .futuristic-logo { width: 42px; height: 42px; } .date-display-big { font-size: 1.4rem; letter-spacing: 1.5px; } .date-stepper-big { padding: 10px 12px; gap: 8px; } .date-stepper-big .btn-nav { font-size: 0.9rem; padding: 6px 12px; } .header-row-4 button { font-size: 0.7rem; padding: 8px 14px; } .header-summary-item .hs-value { font-size: 0.85rem; } .header-summary-item .hs-label { font-size: 0.5rem; } .tab-btn { font-size: 0.55rem; padding: 8px 4px; min-width: 35px; flex: 1 1 0; } .aba-card { padding: 14px; } .aba-card .aba-title { font-size: 0.65rem; } .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } .stat-box { padding: 10px 12px; } .stat-val { font-size: 1.2rem; } .stat-label { font-size: 0.55rem; } .stat-money { font-size: 0.7rem; } .compare-grid { grid-template-columns: 1fr; gap: 8px; } .compare-card .cmp-value { font-size: 1.2rem; } .relatorio-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } .relatorio-card { padding: 12px 8px; } .relatorio-card .q-total { font-size: 1.3rem; } .relatorio-card .q-label { font-size: 0.6rem; } .relatorio-card .q-money { font-size: 0.7rem; } .chart-card { padding: 12px; } .bio-container { max-width: 100%; } .fingerprint-btn { width: 100px; height: 100px; font-size: 3rem; } .punch-row { padding: 8px 12px; } .punch-row span { font-size: 0.75rem; } .punch-row strong { font-size: 0.9rem; } .saldo-dia { padding: 14px 16px; margin-top: 20px; } .saldo-dia .valor { font-size: 1.4rem; } .saldo-dia .label { font-size: 0.7rem; } .day-picker { gap: 6px; } .day-picker .day-nav-btn { width: 44px; font-size: 0.9rem; } .day-picker .day-center { padding: 10px 12px; gap: 8px; } .day-picker .day-center .day-number { font-size: 1.2rem; } .day-picker .day-center .day-number small { font-size: 0.75rem; } .day-picker .day-center .day-weekday { font-size: 0.6rem; } .day-picker .btn-hoje-quick { padding: 0 10px; font-size: 0.55rem; } .action-row { grid-template-columns: 1fr; } .btn-100-neon { padding: 10px 16px; font-size: 0.65rem; } .btn-ferias { padding: 10px 16px; font-size: 0.65rem; } .calendar-popover { width: 290px; } .manual-entry { padding: 14px 16px; } .manual-fields { grid-template-columns: repeat(2, 1fr); gap: 8px; } .manual-field input { padding: 8px 6px; font-size: 0.8rem; } .manual-actions { flex-direction: column; } .manual-actions button { width: 100%; justify-content: center; } .obs-container { padding: 12px 16px; } .obs-textarea { min-height: 80px; font-size: 0.8rem; } .footer-content { padding: 10px 20px; } .footer-text { font-size: 0.75rem; } table { min-width: 600px; } th { font-size: 0.6rem; padding: 8px 5px; } td { font-size: 0.7rem; padding: 6px 4px; } .config-section { padding: 16px; } .config-section-title { font-size: 0.7rem; } .config-grid { grid-template-columns: 1fr; gap: 12px; } .btn-save-config { padding: 12px 28px; font-size: 0.75rem; } .backup-actions { grid-template-columns: 1fr; } .previsao-total .prev-value { font-size: 1.3rem; } .mes-selector { flex-direction: column; align-items: stretch; gap: 8px; } .mes-selector label { text-align: center; } .rec-ano-display { font-size: 1.4rem; } .rec-tabela .rec-input { font-size: 0.8rem; padding: 8px; } }
+        @media (max-width: 480px) { body { padding: 6px; } .header-card { padding: 12px; gap: 10px; } .brand-title { font-size: 1rem; } .futuristic-logo { width: 36px; height: 36px; } .version-tag { font-size: 0.5rem; padding: 1px 6px; } .date-display-big { font-size: 1.1rem; letter-spacing: 1px; } .date-stepper-big { padding: 8px 10px; gap: 6px; } .date-stepper-big .btn-nav { font-size: 0.8rem; padding: 5px 10px; } .header-row-4 button { font-size: 0.6rem; padding: 6px 10px; } .header-summary-item { padding: 8px 6px; } .header-summary-item .hs-value { font-size: 0.75rem; } .tab-btn { font-size: 0.48rem; padding: 6px 2px; min-width: 30px; } .aba-card { padding: 10px; } .aba-card .aba-title { font-size: 0.55rem; margin-bottom: 10px; padding-bottom: 6px; } .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .stat-box { padding: 8px 10px; } .stat-val { font-size: 1rem; } .stat-label { font-size: 0.5rem; } .stat-money { font-size: 0.6rem; } .compare-card { padding: 10px; } .compare-card .cmp-value { font-size: 1rem; } .compare-card .cmp-diff { font-size: 0.65rem; padding: 2px 8px; } .relatorio-grid { grid-template-columns: 1fr 1fr; gap: 6px; } .relatorio-card { padding: 10px 6px; } .relatorio-card .q-total { font-size: 1.1rem; } .relatorio-card .q-label { font-size: 0.5rem; } .relatorio-card .q-money { font-size: 0.6rem; } .chart-card { padding: 10px; } .fingerprint-btn { width: 80px; height: 80px; font-size: 2.5rem; margin: 15px auto; } .punch-row { padding: 6px 10px; } .punch-row span { font-size: 0.65rem; } .punch-row strong { font-size: 0.8rem; } .saldo-dia { padding: 12px 14px; margin-top: 18px; } .saldo-dia .valor { font-size: 1.2rem; } .saldo-dia .label { font-size: 0.6rem; } .day-picker { gap: 5px; } .day-picker .day-nav-btn { width: 38px; font-size: 0.8rem; border-radius: 12px; } .day-picker .day-center { padding: 8px 10px; gap: 6px; border-radius: 12px; } .day-picker .day-center .day-number { font-size: 1rem; } .day-picker .day-center .day-number small { font-size: 0.65rem; } .day-picker .day-center .day-weekday { font-size: 0.55rem; letter-spacing: 0.5px; } .day-picker .day-center .day-badges { gap: 3px; } .badge-hoje, .badge-feriado, .badge-ferias { font-size: 0.5rem; padding: 1px 5px; } .day-picker .btn-hoje-quick { padding: 0 8px; font-size: 0.5rem; border-radius: 12px; } .btn-100-neon { padding: 8px 12px; font-size: 0.6rem; } .btn-100-neon .badge-off { font-size: 0.5rem; padding: 1px 6px; } .btn-ferias { padding: 8px 12px; font-size: 0.6rem; } .btn-ferias .badge-fer { font-size: 0.5rem; padding: 1px 6px; } .calendar-popover { width: 270px; padding: 12px; } .calendar-day { font-size: 0.7rem; border-radius: 8px; } .calendar-header .cal-month { font-size: 0.75rem; } .calendar-header .cal-nav { width: 26px; height: 26px; font-size: 0.6rem; } .calendar-weekdays span { font-size: 0.55rem; } .manual-entry { padding: 10px 12px; margin-top: 18px; } .manual-entry .manual-title { font-size: 0.65rem; margin-bottom: 10px; } .manual-fields { grid-template-columns: 1fr 1fr; gap: 6px; } .manual-field label { font-size: 0.55rem; } .manual-field input { padding: 6px 4px; font-size: 0.7rem; letter-spacing: 0.5px; } .manual-actions button { font-size: 0.65rem; padding: 8px 14px; } .footer-content { padding: 8px 16px; } .footer-text { font-size: 0.65rem; } .footer-brand { font-size: 0.6rem; } .toast { font-size: 0.7rem; padding: 8px 16px; bottom: 15px; } .obs-container { padding: 10px 12px; } .obs-textarea { min-height: 60px; font-size: 0.7rem; padding: 8px; } .btn-save-obs { font-size: 0.6rem; padding: 4px 12px; } table { min-width: 500px; } th { font-size: 0.5rem; padding: 6px 4px; } td { font-size: 0.6rem; padding: 4px 3px; } .readonly-badge { font-size: 0.55rem; padding: 3px 6px; } .config-section { padding: 12px; } .config-section-title { font-size: 0.65rem; } .config-field input, .config-field select { padding: 10px 12px; font-size: 0.85rem; height: 44px; } .btn-save-config { padding: 10px 22px; font-size: 0.7rem; } .backup-actions { grid-template-columns: 1fr; } .previsao-box { padding: 14px; } .previsao-linha { font-size: 0.75rem; padding: 6px 0; } .previsao-total .prev-value { font-size: 1.2rem; } .previsao-total .prev-label { font-size: 0.7rem; } .rec-header { padding: 10px 12px; } .rec-ano-display { font-size: 1.2rem; letter-spacing: 1px; } .rec-nav-btn { width: 38px; height: 38px; font-size: 0.85rem; } .rec-tabela th { font-size: 0.55rem; padding: 8px 4px; } .rec-tabela td { font-size: 0.7rem; padding: 4px; } .rec-tabela .rec-input { font-size: 0.75rem; padding: 6px; max-width: 110px; } .rec-tabela td.mes-nome { padding-left: 8px; font-size: 0.7rem; } .rec-tabela tr.rec-total-row td { font-size: 0.8rem; padding: 10px 4px; } .rec-tabela tr.rec-total-row td.total-label { font-size: 0.6rem; padding-left: 8px; } .rec-tabela tr.rec-media-row td { font-size: 0.8rem; padding: 10px 4px; } .rec-tabela tr.rec-media-row td.media-label { font-size: 0.6rem; padding-left: 8px; } .rec-btn-salvar { padding: 12px 22px; font-size: 0.7rem; } }
     </style>
 </head>
 <body>
@@ -308,6 +302,9 @@
         let horaNoturnaReduzida = true;
         let cargaHorariaSemanal = 44;
         let salariosRecebidos = {};
+        let salariosBrutos = {};
+        let salariosLiquidos = {};
+        let anoRecebimentos = new Date().getFullYear();
         
         const feriadosFixos = { '0-1': 'Ano Novo', '3-21': 'Tiradentes', '4-1': 'Dia do Trabalho', '5-13': 'Santo Antônio', '8-7': 'Independência', '9-12': 'N. Sra Aparecida', '10-2': 'Finados', '10-15': 'Proclamação', '10-20': 'Consc. Negra', '11-25': 'Natal' };
         
@@ -353,8 +350,8 @@
         let calMesAberto = mes; let calAnoAberto = ano;
         let relMesSelecionado = mes; let relAnoSelecionado = ano;
 
-        const CHAVE_ATUAL = 'folhaPonto_v4.2';
-        const CHAVES_ANTIGAS = ['folhaPonto_v4.9', 'folhaPonto_v4.8', 'folhaPonto_v4.7', 'folhaPonto_v4.6', 'folhaPonto_v4.5', 'folhaPonto_v4.4', 'folhaPonto_v4.3', 'folhaPonto_v4.2', 'folhaPonto_v4.1', 'folhaPonto_v4.0', 'folhaPonto_v2.9', 'folhaPonto_v2'];
+        const CHAVE_ATUAL = 'folhaPonto_v5.2';
+        const CHAVES_ANTIGAS = ['folhaPonto_v5.1','folhaPonto_v5.0','folhaPonto_v4.9', 'folhaPonto_v4.8', 'folhaPonto_v4.7', 'folhaPonto_v4.6', 'folhaPonto_v4.5', 'folhaPonto_v4.4', 'folhaPonto_v4.3', 'folhaPonto_v4.2', 'folhaPonto_v4.1', 'folhaPonto_v4.0', 'folhaPonto_v2.9', 'folhaPonto_v2'];
         
         let dadosRecuperados = false; let chaveOrigem = null;
         
@@ -365,8 +362,13 @@
                     const p = JSON.parse(conteudo);
                     if (p && (p.registros || p.jornadaDiaria)) {
                         registros = p.registros || {}; jornadaDiaria = p.jornadaDiaria || 480; valorHoraNormal = p.valorHoraNormal || 10.32; salarioBaseMensal = p.salarioBaseMensal || null; observacoes = p.observacoes || {}; ferias = p.ferias || {}; extras = p.extras || {}; cargaHorariaSemanal = p.cargaHorariaSemanal || 44; salariosRecebidos = p.salariosRecebidos || {};
+                        salariosBrutos = p.salariosBrutos || {};
+                        salariosLiquidos = p.salariosLiquidos || {};
+                        if (Object.keys(salariosLiquidos).length === 0 && Object.keys(salariosRecebidos).length > 0) {
+                            salariosLiquidos = Object.assign({}, salariosRecebidos);
+                        }
                         dadosRecuperados = true; chaveOrigem = chave;
-                        if (chave !== CHAVE_ATUAL) { localStorage.setItem(CHAVE_ATUAL, conteudo); }
+                        if (chave !== CHAVE_ATUAL) { localStorage.setItem(CHAVE_ATUAL, JSON.stringify({ registros, jornadaDiaria, valorHoraNormal, observacoes, salarioBaseMensal, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos })); }
                         break;
                     }
                 } catch(e) {}
@@ -393,6 +395,27 @@
             else if (semNum === 6) { normal = Math.min(trab, 240); let excesso = trab - 240; e50 = excesso > 10 ? excesso : 0; } 
             else { normal = Math.min(trab, jornadaDiaria); let excesso = trab - jornadaDiaria; e50 = excesso > 10 ? excesso : 0; }
             return { trab, normal, extra50: e50, extra100: e100, noturno: noturno };
+        }
+
+        function statusDia(chave, semNum, diaNum) {
+            const d = registros[chave] || {};
+            const fer = isFeriado(mes, diaNum, ano);
+            const isFer = estaDeFerias(chave);
+            const manual100 = d.feriadoManual === true;
+            const batidas = (d.ent1?1:0) + (d.sai1?1:0) + (d.ent2?1:0) + (d.sai2?1:0);
+            const ehUtil = semNum !== 0 && !fer && !isFer && !manual100;
+            if (!ehUtil) return 'ok';
+            if (batidas === 0) return 'faltante';
+            if (batidas < 4) return 'incompleto';
+            return 'ok';
+        }
+
+        function temAlgumaFaltaNoMes() {
+            for (let d = 1; d <= diasNoMes(ano, mes); d++) {
+                const sem = new Date(ano, mes, d).getDay();
+                if (statusDia(`${ano}-${mes}-${d}`, sem, d) === 'faltante') return true;
+            }
+            return false;
         }
 
         function calcularMes(mesParam, anoParam) {
@@ -437,100 +460,30 @@
             const salarioBase = getSalarioBase(); 
             const pagamento = getTrimestrePagamento(mesParam); 
             const temHE50 = pagamento !== null;
-            
             const valorNormal = cacheTotais.normal / 60 * valorHoraNormal;
             const valorHe50 = cacheTotais.extra50 / 60 * valorHoraNormal * 1.5;
             const valorHe100 = cacheTotais.extra100 / 60 * valorHoraNormal * 2.0; 
             const dsr = (valorHe50 + valorHe100) / 5;
-            
             const chaveMes = `${anoParam}-${mesParam}`;
             const bonusList = extras[chaveMes]?.bonus || []; const descontosList = extras[chaveMes]?.descontos || [];
             const totalBonus = bonusList.reduce((acc, curr) => acc + curr.valor, 0);
             const totalDesconto = descontosList.reduce((acc, curr) => acc + curr.valor, 0);
-            
             const valorNoturno = (cacheTotais.noturno / 60) * (valorHoraNormal * (adicionalNoturnoPct / 100));
-            
             const totalBruto = salarioBase + valorHe50 + valorHe100 + dsr + totalBonus - totalDesconto + valorNoturno;
             const inss = calcularINSS(totalBruto); 
             const baseIRRF = totalBruto - inss; 
             const irrf = calcularIRRF(baseIRRF); 
             const liquido = totalBruto - inss - irrf;
-            
-            return { 
-                salarioBase, valorNormal, valorHe50, valorHe100, dsr, totalBruto, inss, irrf, liquido, temHE50, pagamento, totalBonus, totalDesconto, valorNoturno 
-            };
-        }
-
-        function calcularResumoMes() {
-            const totalDias = diasNoMes(ano, mes);
-            let diasUteis = 0;
-            let diasTrabalhados = 0;
-            let diasIncompletos = 0;
-            let faltas = 0;
-
-            for (let d = 1; d <= totalDias; d++) {
-                const dt = new Date(ano, mes, d);
-                const sem = dt.getDay();
-                const k = `${ano}-${mes}-${d}`;
-                const reg = registros[k] || {};
-                const fer = isFeriado(mes, d, ano);
-                const isFer = estaDeFerias(k);
-                const manual100 = reg.feriadoManual === true;
-
-                const ehUtil = sem !== 0 && !fer && !isFer;
-                if (ehUtil) diasUteis++;
-
-                const batidas = (reg.ent1?1:0) + (reg.sai1?1:0) + (reg.ent2?1:0) + (reg.sai2?1:0);
-                const temRegistro = batidas > 0;
-
-                if (temRegistro) {
-                    diasTrabalhados++;
-                    if (batidas < 4 && !manual100 && sem !== 0 && !fer && !isFer) {
-                        diasIncompletos++;
-                    }
-                } else if (ehUtil) {
-                    faltas++;
-                }
-            }
-
-            const horasPrevistas = (cargaHorariaSemanal / 6) * 60 * diasUteis;
-            const saldo = cacheTotais.trab - horasPrevistas;
-
-            return {
-                totalDias,
-                diasUteis,
-                diasTrabalhados,
-                diasIncompletos,
-                faltas,
-                horasPrevistas,
-                saldo
-            };
-        }
-
-        function calcularRecebimentosAno(anoRef, mesMax) {
-            let soma = 0;
-            let mesesComValor = 0;
-            for (let m = 0; m <= mesMax; m++) {
-                const chave = `${anoRef}-${m}`;
-                const val = salariosRecebidos[chave];
-                if (val !== undefined && val !== null && !isNaN(val)) {
-                    soma += val;
-                    mesesComValor++;
-                }
-            }
-            const media = mesesComValor > 0 ? soma / mesesComValor : 0;
-            return { soma, media, mesesComValor };
+            return { salarioBase, valorNormal, valorHe50, valorHe100, dsr, totalBruto, inss, irrf, liquido, temHE50, pagamento, totalBonus, totalDesconto, valorNoturno };
         }
 
         async function exportarPDF() {
             recalcularTotais();
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
-
             doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.setTextColor(57, 198, 255); doc.text("CHECK PONTO", 20, 20);
-            doc.setFontSize(10); doc.setTextColor(100, 100, 100); doc.text(`Relatório Oficial Premium v5.0 • Gerado em ${new Date().toLocaleDateString()}`, 20, 28); doc.line(20, 32, 190, 32);
+            doc.setFontSize(10); doc.setTextColor(100, 100, 100); doc.text(`Relatório Oficial Premium v5.2 • Gerado em ${new Date().toLocaleDateString()}`, 20, 28); doc.line(20, 32, 190, 32);
             doc.setFontSize(11); doc.setTextColor(0, 0, 0); doc.text(`Período: ${mesesNomes[mes]} de ${ano}`, 20, 42); doc.text(`Jornada: ${Math.floor(jornadaDiaria/60)}h | Valor Hora: R$ ${valorHoraNormal.toFixed(2)}`, 110, 42);
-            
             const tableBody = [];
             for (let d = 1; d <= diasNoMes(ano, mes); d++) {
                 const k = `${ano}-${mes}-${d}`; const dt = new Date(ano, mes, d); const st = calcularValoresDia(k, dt.getDay(), mes, d, ano); const reg = registros[k] || {};
@@ -538,84 +491,46 @@
                 if (fer) nomeDiaStr += ` (${fer})`; else if (reg.feriadoManual) nomeDiaStr += ` (100% Man.)`; if (estaDeFerias(k)) nomeDiaStr += ` (FÉRIAS)`;
                 tableBody.push([ `${d.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')}`, nomeDiaStr, reg.ent1 || '-', reg.sai1 || '-', reg.ent2 || '-', reg.sai2 || '-', minToHora(st.trab), minToHora(st.extra50), minToHora(st.extra100) ]);
             }
-            
-            doc.autoTable({
-                startY: 48, 
-                head: [['Data', 'Dia', 'E1', 'S1', 'E2', 'S2', 'Total', '50%', '100%']], 
-                body: tableBody, 
-                theme: 'grid',
-                headStyles: { fillColor: [57, 198, 255], halign: 'center', textColor: 255 }, 
-                styles: { fontSize: 8, halign: 'center' }
-            });
-
+            doc.autoTable({ startY: 48, head: [['Data','Dia','E1','S1','E2','S2','Total','50%','100%']], body: tableBody, theme: 'grid', headStyles: { fillColor: [57,198,255], halign: 'center', textColor: 255 }, styles: { fontSize: 8, halign: 'center' } });
             doc.addPage();
             let finalY = 20;
-
-            const val50 = (cacheTotais.extra50 / 60 * valorHoraNormal * 1.5).toFixed(2); 
-            const val100 = (cacheTotais.extra100 / 60 * valorHoraNormal * 2.0).toFixed(2);
-            const valNoturno = (cacheTotais.noturno / 60) * (valorHoraNormal * (adicionalNoturnoPct / 100));
-            const bonusListPDF = extras[`${ano}-${mes}`]?.bonus || []; 
+            const val50 = (cacheTotais.extra50/60*valorHoraNormal*1.5).toFixed(2);
+            const val100 = (cacheTotais.extra100/60*valorHoraNormal*2.0).toFixed(2);
+            const valNoturno = (cacheTotais.noturno/60)*(valorHoraNormal*(adicionalNoturnoPct/100));
+            const bonusListPDF = extras[`${ano}-${mes}`]?.bonus || [];
             const descontosListPDF = extras[`${ano}-${mes}`]?.descontos || [];
-            const totalBonusPDF = bonusListPDF.reduce((acc, curr) => acc + curr.valor, 0); 
-            const totalDescontoPDF = descontosListPDF.reduce((acc, curr) => acc + curr.valor, 0);
-
-            doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(0, 0, 0);
-            doc.text("Resumo de Horas e Valores", 20, finalY);
-            finalY += 10;
-            
-            doc.setFontSize(11); doc.setFont("helvetica", "normal");
-            
-            doc.text(`Total Trabalhado:`, 20, finalY);
-            doc.text(`${minToHora(cacheTotais.trab)}`, 80, finalY);
-            doc.text(`Saldo Normal:`, 20, finalY + 8);
-            doc.text(`R$ ${(cacheTotais.normal/60 * valorHoraNormal).toFixed(2)}`, 80, finalY + 8);
-            doc.text(`Bonificações:`, 20, finalY + 16);
-            doc.text(`R$ ${totalBonusPDF.toFixed(2)}`, 80, finalY + 16);
-
-            doc.text(`Extra 50%:`, 110, finalY);
-            doc.text(`${minToHora(cacheTotais.extra50)}`, 170, finalY);
-            doc.text(`Saldo 50%:`, 110, finalY + 8);
-            doc.text(`R$ ${val50}`, 170, finalY + 8);
-            doc.text(`Descontos:`, 110, finalY + 16);
-            doc.text(`R$ ${totalDescontoPDF.toFixed(2)}`, 170, finalY + 16);
-            
-            doc.text(`Extra 100%:`, 20, finalY + 24);
-            doc.text(`${minToHora(cacheTotais.extra100)}`, 80, finalY + 24);
-            doc.text(`Saldo 100%:`, 20, finalY + 32);
-            doc.text(`R$ ${val100}`, 80, finalY + 32);
-            doc.text(`Noturno:`, 110, finalY + 24);
-            doc.text(`R$ ${valNoturno.toFixed(2)}`, 170, finalY + 24);
-
+            const totalBonusPDF = bonusListPDF.reduce((a,c) => a+c.valor, 0);
+            const totalDescontoPDF = descontosListPDF.reduce((a,c) => a+c.valor, 0);
+            doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(0,0,0); doc.text("Resumo de Horas e Valores", 20, finalY); finalY += 10;
+            doc.setFontSize(11); doc.setFont("helvetica","normal");
+            doc.text(`Total Trabalhado:`, 20, finalY); doc.text(`${minToHora(cacheTotais.trab)}`, 80, finalY);
+            doc.text(`Saldo Normal:`, 20, finalY+8); doc.text(`R$ ${(cacheTotais.normal/60*valorHoraNormal).toFixed(2)}`, 80, finalY+8);
+            doc.text(`Bonificações:`, 20, finalY+16); doc.text(`R$ ${totalBonusPDF.toFixed(2)}`, 80, finalY+16);
+            doc.text(`Extra 50%:`, 110, finalY); doc.text(`${minToHora(cacheTotais.extra50)}`, 170, finalY);
+            doc.text(`Saldo 50%:`, 110, finalY+8); doc.text(`R$ ${val50}`, 170, finalY+8);
+            doc.text(`Descontos:`, 110, finalY+16); doc.text(`R$ ${totalDescontoPDF.toFixed(2)}`, 170, finalY+16);
+            doc.text(`Extra 100%:`, 20, finalY+24); doc.text(`${minToHora(cacheTotais.extra100)}`, 80, finalY+24);
+            doc.text(`Saldo 100%:`, 20, finalY+32); doc.text(`R$ ${val100}`, 80, finalY+32);
+            doc.text(`Noturno:`, 110, finalY+24); doc.text(`R$ ${valNoturno.toFixed(2)}`, 170, finalY+24);
             finalY += 45;
-
             const canvasGrafico = document.getElementById('chartDist');
-            if (canvasGrafico) {
-                doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(0, 0, 0);
-                doc.text("Distribuição de Horas", 20, finalY);
-                const imgData = canvasGrafico.toDataURL('image/png', 1.0);
-                doc.addImage(imgData, 'PNG', 15, finalY + 5, 150, 60); 
-                finalY += 75;
-            }
-
+            if (canvasGrafico) { doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(0,0,0); doc.text("Distribuição de Horas", 20, finalY); const imgData = canvasGrafico.toDataURL('image/png', 1.0); doc.addImage(imgData, 'PNG', 15, finalY+5, 150, 60); finalY += 75; }
             const prev = calcularPrevisao();
-            doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(0, 0, 0);
-            doc.text("Resumo Financeiro do Mês", 20, finalY);
-            
-            doc.setFont("helvetica", "normal"); doc.setFontSize(11); finalY += 10;
+            doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(0,0,0); doc.text("Resumo Financeiro do Mês", 20, finalY);
+            doc.setFont("helvetica","normal"); doc.setFontSize(11); finalY += 10;
             doc.text(`Salário Base: R$ ${prev.salarioBase.toFixed(2)}`, 20, finalY); finalY += 8;
             doc.text(`Total Bruto: R$ ${prev.totalBruto.toFixed(2)}`, 20, finalY); finalY += 8;
-            doc.setTextColor(239, 68, 68); doc.text(`INSS: - R$ ${prev.inss.toFixed(2)}`, 20, finalY); finalY += 8;
+            doc.setTextColor(239,68,68); doc.text(`INSS: - R$ ${prev.inss.toFixed(2)}`, 20, finalY); finalY += 8;
             doc.text(`IRRF: - R$ ${prev.irrf.toFixed(2)}`, 20, finalY); finalY += 12;
-            doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(16, 185, 129); doc.text(`Líquido Previsto: R$ ${prev.liquido.toFixed(2)}`, 20, finalY);
-
+            doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(16,185,129); doc.text(`Líquido Previsto: R$ ${prev.liquido.toFixed(2)}`, 20, finalY);
             const obsKey = `${ano}-${mes}`; const obsText = observacoes[obsKey];
             if (obsText && obsText.trim() !== '') {
                 let finalYobs = finalY + 20;
-                doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(0, 0, 0); doc.text("Observações:", 20, finalYobs);
-                doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(80, 80, 80); const splitObs = doc.splitTextToSize(obsText, 170); doc.text(splitObs, 20, finalYobs + 8);
+                doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(0,0,0); doc.text("Observações:", 20, finalYobs);
+                doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(80,80,80);
+                const splitObs = doc.splitTextToSize(obsText, 170); doc.text(splitObs, 20, finalYobs + 8);
             }
-
-            doc.save(`CheckPonto_v50_${mesesNomes[mes]}_${ano}.pdf`); 
+            doc.save(`CheckPonto_v52_${mesesNomes[mes]}_${ano}.pdf`);
             mostrarToast("📄 PDF Exportado com Sucesso!");
         }
 
@@ -630,19 +545,16 @@
                 csvContent += `${d.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')};${nomeDiaStr};${e1};${s1};${e2};${s2};${minToHora(st.trab)};${minToHora(st.normal)};${minToHora(st.extra50)};${minToHora(st.extra100)};${minToHora(st.noturno)}\n`;
             }
             csvContent += `TOTAIS;;;;;${minToHora(cacheTotais.trab)};${minToHora(cacheTotais.normal)};${minToHora(cacheTotais.extra50)};${minToHora(cacheTotais.extra100)};${minToHora(cacheTotais.noturno)}\n\n`;
-            
             const prev = calcularPrevisao();
             csvContent += `RESUMO FINANCEIRO DO MÊS;;;;;\n`;
-            csvContent += `Salário Base;R$ ${prev.salarioBase.toFixed(2).replace('.', ',')};;;;\n`;
-            csvContent += `Total Bruto;R$ ${prev.totalBruto.toFixed(2).replace('.', ',')};;;;\n`;
-            csvContent += `INSS;-R$ ${prev.inss.toFixed(2).replace('.', ',')};;;;\n`;
-            csvContent += `IRRF;-R$ ${prev.irrf.toFixed(2).replace('.', ',')};;;;\n`;
-            csvContent += `Líquido Previsto;R$ ${prev.liquido.toFixed(2).replace('.', ',')};;;;\n`;
-
+            csvContent += `Salário Base;R$ ${prev.salarioBase.toFixed(2).replace('.',',')};;;;\n`;
+            csvContent += `Total Bruto;R$ ${prev.totalBruto.toFixed(2).replace('.',',')};;;;\n`;
+            csvContent += `INSS;-R$ ${prev.inss.toFixed(2).replace('.',',')};;;;\n`;
+            csvContent += `IRRF;-R$ ${prev.irrf.toFixed(2).replace('.',',')};;;;\n`;
+            csvContent += `Líquido Previsto;R$ ${prev.liquido.toFixed(2).replace('.',',')};;;;\n`;
             const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `CheckPonto_${mesesNomes[mes]}_${ano}.csv`;
+            const a = document.createElement('a'); a.href = url; a.download = `CheckPonto_${mesesNomes[mes]}_${ano}.csv`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             mostrarToast('📊 Planilha CSV exportada!');
         };
@@ -650,78 +562,71 @@
         function initCharts() {
             if (abaAtiva === 'dashboard') {
                 const distCtx = document.getElementById('chartDist');
-                if (distCtx) { if (chartDist) chartDist.destroy(); chartDist = new Chart(distCtx.getContext('2d'), { type: 'bar', data: { labels: ['Normal', '50%', '100%'], datasets: [{ data: [cacheTotais.normal/60, cacheTotais.extra50/60, cacheTotais.extra100/60], backgroundColor: ['#39C6FF', '#ec4899', '#8b5cf6'], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } } }); }
+                if (distCtx) { if (chartDist) chartDist.destroy(); chartDist = new Chart(distCtx.getContext('2d'), { type: 'bar', data: { labels: ['Normal','50%','100%'], datasets: [{ data: [cacheTotais.normal/60, cacheTotais.extra50/60, cacheTotais.extra100/60], backgroundColor: ['#39C6FF','#ec4899','#8b5cf6'], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } } }); }
                 const linhaCtx = document.getElementById('chartDistLinha');
                 if (linhaCtx) {
                     if (chartDistLinha) chartDistLinha.destroy();
                     const mesesLabels = []; const dataNormal = [], dataHE = [], dataTotal = [];
-                    for (let i = 5; i >= 0; i--) { let m = mes - i, a = ano; if (m < 0) { m += 12; a--; } const r = calcularMes(m, a); mesesLabels.push(`${mesesNomes[m].substring(0,3)}/${a.toString().substring(2)}`); dataNormal.push(r.normal / 60); dataHE.push((r.extra50 + r.extra100) / 60); dataTotal.push(r.trab / 60); }
-                    chartDistLinha = new Chart(linhaCtx.getContext('2d'), { type: 'line', data: { labels: mesesLabels, datasets: [ { label: 'Normal', data: dataNormal, borderColor: '#39C6FF', backgroundColor: 'rgba(57,198,255,0.1)', tension: 0.4, pointRadius: 5, borderWidth: 2.5, fill: true }, { label: 'HE', data: dataHE, borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.1)', tension: 0.4, pointRadius: 5, borderWidth: 2.5, fill: true }, { label: 'Total', data: dataTotal, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.4, pointRadius: 5, borderWidth: 2.5, fill: false, borderDash: [5, 5] } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } } }, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } }, tooltip: { backgroundColor: 'rgba(11, 16, 38, 0.95)', titleColor: '#fff', bodyColor: '#fff', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: function(context) { return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + 'h'; } } } }, interaction: { intersect: false, mode: 'index' } } });
+                    for (let i = 5; i >= 0; i--) { let m = mes - i, a = ano; if (m < 0) { m += 12; a--; } const r = calcularMes(m, a); mesesLabels.push(`${mesesNomes[m].substring(0,3)}/${a.toString().substring(2)}`); dataNormal.push(r.normal/60); dataHE.push((r.extra50+r.extra100)/60); dataTotal.push(r.trab/60); }
+                    chartDistLinha = new Chart(linhaCtx.getContext('2d'), { type: 'line', data: { labels: mesesLabels, datasets: [ { label: 'Normal', data: dataNormal, borderColor: '#39C6FF', backgroundColor: 'rgba(57,198,255,0.1)', tension: 0.4, pointRadius: 5, borderWidth: 2.5, fill: true }, { label: 'HE', data: dataHE, borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.1)', tension: 0.4, pointRadius: 5, borderWidth: 2.5, fill: true }, { label: 'Total', data: dataTotal, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.4, pointRadius: 5, borderWidth: 2.5, fill: false, borderDash: [5,5] } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } } }, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } }, tooltip: { backgroundColor: 'rgba(11,16,38,0.95)', titleColor: '#fff', bodyColor: '#fff', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: (c) => c.dataset.label + ': ' + c.parsed.y.toFixed(1) + 'h' } } }, interaction: { intersect: false, mode: 'index' } } });
                 }
             }
             if (abaAtiva === 'relatorio') {
                 const trimCtx = document.getElementById('chartTrimestre'); const mensalCtx = document.getElementById('chartMensal'); const semanalCtx = document.getElementById('chartSemanal'); const diarioCtx = document.getElementById('chartDiario');
                 const mesAno = relMesSelecionado; const anoAno = relAnoSelecionado;
-                if (trimCtx) { if (chartTrimestre) chartTrimestre.destroy(); const dados = getDadosTrimestres(anoAno); const labelsTrim = getLabelsTrimestres(); const extra50 = dados.map(d => d.extra50 / 60); const extra100 = dados.map(d => d.extra100 / 60); chartTrimestre = new Chart(trimCtx.getContext('2d'), { type: 'bar', data: { labels: labelsTrim, datasets: [ { label: '50%', data: extra50, backgroundColor: '#ec4899' }, { label: '100%', data: extra100, backgroundColor: '#8b5cf6' } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' } }, y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } } }); }
-                if (mensalCtx) { if (chartMensal) chartMensal.destroy(); const mesesLabels = []; const dadosMeses = []; for (let i = 2; i >= 0; i--) { let m = mesAno - i, a = anoAno; if (m < 0) { m += 12; a--; } mesesLabels.push(`${mesesNomes[m].substring(0,3)}/${a}`); dadosMeses.push(calcularMes(m, a)); } chartMensal = new Chart(mensalCtx.getContext('2d'), { type: 'line', data: { labels: mesesLabels, datasets: [ { label: '50%', data: dadosMeses.map(d => d.extra50 / 60), borderColor: '#ec4899', backgroundColor: '#ec4899', tension: 0.3, pointRadius: 6 }, { label: '100%', data: dadosMeses.map(d => d.extra100 / 60), borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', tension: 0.3, pointRadius: 6 } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } } }); }
-                if (semanalCtx) { if (chartSemanal) chartSemanal.destroy(); const semanas = []; const diasMes = diasNoMes(anoAno, mesAno); let semanaAtual = []; for (let d = 1; d <= diasMes; d++) { const dt = new Date(anoAno, mesAno, d); const s = calcularValoresDia(`${anoAno}-${mesAno}-${d}`, dt.getDay(), mesAno, d, anoAno); semanaAtual.push(s); if (dt.getDay() === 6 || d === diasMes) { semanas.push(semanaAtual); semanaAtual = []; } } const labelsSemana = semanas.map((s, i) => `Sem ${i+1}`); const data50 = semanas.map(s => s.reduce((acc, v) => acc + v.extra50, 0) / 60); const data100 = semanas.map(s => s.reduce((acc, v) => acc + v.extra100, 0) / 60); chartSemanal = new Chart(semanalCtx.getContext('2d'), { type: 'bar', data: { labels: labelsSemana, datasets: [ { label: '50%', data: data50, backgroundColor: '#ec4899' }, { label: '100%', data: data100, backgroundColor: '#8b5cf6' } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' } }, y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } } }); }
-                if (diarioCtx) { if (chartDiario) chartDiario.destroy(); const diasMes = diasNoMes(anoAno, mesAno); const labelsDias = []; const data50 = []; const data100 = []; for (let d = 1; d <= diasMes; d++) { const dt = new Date(anoAno, mesAno, d); const s = calcularValoresDia(`${anoAno}-${mesAno}-${d}`, dt.getDay(), mesAno, d, anoAno); labelsDias.push(`${d}`); data50.push(s.extra50 / 60); data100.push(s.extra100 / 60); } chartDiario = new Chart(diarioCtx.getContext('2d'), { type: 'line', data: { labels: labelsDias, datasets: [ { label: '50%', data: data50, borderColor: '#ec4899', backgroundColor: 'rgba(236, 72, 153, 0.15)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#ec4899', pointBorderColor: '#fff', pointBorderWidth: 1, borderWidth: 2.5 }, { label: '100%', data: data100, borderColor: '#8b5cf6', backgroundColor: 'rgba(139, 92, 246, 0.15)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#8b5cf6', pointBorderColor: '#fff', pointBorderWidth: 1, borderWidth: 2.5 } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Dias do Mês', color: '#94a3b8', font: { weight: 'bold', size: 12 } }, ticks: { color: '#94a3b8', stepSize: 1, autoSkip: false, maxRotation: 90, minRotation: 45, font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }, y: { beginAtZero: true, title: { display: true, text: 'Horas Extras', color: '#94a3b8', font: { weight: 'bold', size: 12 } }, ticks: { color: '#94a3b8', callback: function(value) { return value.toFixed(1) + 'h'; } }, grid: { color: 'rgba(255,255,255,0.05)' } } }, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 12, weight: 'bold' }, boxWidth: 15, padding: 15 } }, tooltip: { backgroundColor: 'rgba(11, 16, 38, 0.9)', titleColor: '#fff', bodyColor: '#fff', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: function(context) { return context.dataset.label + ': ' + context.parsed.y.toFixed(2) + 'h'; } } } }, interaction: { intersect: false, mode: 'index' } } }); }
+                if (trimCtx) { if (chartTrimestre) chartTrimestre.destroy(); const dados = getDadosTrimestres(anoAno); const labelsTrim = getLabelsTrimestres(); chartTrimestre = new Chart(trimCtx.getContext('2d'), { type: 'bar', data: { labels: labelsTrim, datasets: [ { label: '50%', data: dados.map(d=>d.extra50/60), backgroundColor: '#ec4899' }, { label: '100%', data: dados.map(d=>d.extra100/60), backgroundColor: '#8b5cf6' } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' } }, y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } } }); }
+                if (mensalCtx) { if (chartMensal) chartMensal.destroy(); const mesesLabels = []; const dadosMeses = []; for (let i = 2; i >= 0; i--) { let m = mesAno - i, a = anoAno; if (m < 0) { m += 12; a--; } mesesLabels.push(`${mesesNomes[m].substring(0,3)}/${a}`); dadosMeses.push(calcularMes(m, a)); } chartMensal = new Chart(mensalCtx.getContext('2d'), { type: 'line', data: { labels: mesesLabels, datasets: [ { label: '50%', data: dadosMeses.map(d=>d.extra50/60), borderColor: '#ec4899', backgroundColor: '#ec4899', tension: 0.3, pointRadius: 6 }, { label: '100%', data: dadosMeses.map(d=>d.extra100/60), borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', tension: 0.3, pointRadius: 6 } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } } }); }
+                if (semanalCtx) { if (chartSemanal) chartSemanal.destroy(); const semanas = []; const diasMes = diasNoMes(anoAno, mesAno); let semanaAtual = []; for (let d = 1; d <= diasMes; d++) { const dt = new Date(anoAno, mesAno, d); const s = calcularValoresDia(`${anoAno}-${mesAno}-${d}`, dt.getDay(), mesAno, d, anoAno); semanaAtual.push(s); if (dt.getDay() === 6 || d === diasMes) { semanas.push(semanaAtual); semanaAtual = []; } } const labelsSemana = semanas.map((s,i)=>`Sem ${i+1}`); chartSemanal = new Chart(semanalCtx.getContext('2d'), { type: 'bar', data: { labels: labelsSemana, datasets: [ { label: '50%', data: semanas.map(s=>s.reduce((a,v)=>a+v.extra50,0)/60), backgroundColor: '#ec4899' }, { label: '100%', data: semanas.map(s=>s.reduce((a,v)=>a+v.extra100,0)/60), backgroundColor: '#8b5cf6' } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8' } }, y: { beginAtZero: true, title: { display: true, text: 'Horas', color: '#94a3b8' }, ticks: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } } }); }
+                if (diarioCtx) { if (chartDiario) chartDiario.destroy(); const diasMes = diasNoMes(anoAno, mesAno); const labelsDias = []; const data50 = []; const data100 = []; for (let d = 1; d <= diasMes; d++) { const dt = new Date(anoAno, mesAno, d); const s = calcularValoresDia(`${anoAno}-${mesAno}-${d}`, dt.getDay(), mesAno, d, anoAno); labelsDias.push(`${d}`); data50.push(s.extra50/60); data100.push(s.extra100/60); } chartDiario = new Chart(diarioCtx.getContext('2d'), { type: 'line', data: { labels: labelsDias, datasets: [ { label: '50%', data: data50, borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.15)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#ec4899', pointBorderColor: '#fff', pointBorderWidth: 1, borderWidth: 2.5 }, { label: '100%', data: data100, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.15)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#8b5cf6', pointBorderColor: '#fff', pointBorderWidth: 1, borderWidth: 2.5 } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Dias do Mês', color: '#94a3b8', font: { weight: 'bold', size: 12 } }, ticks: { color: '#94a3b8', stepSize: 1, autoSkip: false, maxRotation: 90, minRotation: 45, font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }, y: { beginAtZero: true, title: { display: true, text: 'Horas Extras', color: '#94a3b8', font: { weight: 'bold', size: 12 } }, ticks: { color: '#94a3b8', callback: (v) => v.toFixed(1) + 'h' }, grid: { color: 'rgba(255,255,255,0.05)' } } }, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 12, weight: 'bold' }, boxWidth: 15, padding: 15 } }, tooltip: { backgroundColor: 'rgba(11,16,38,0.9)', titleColor: '#fff', bodyColor: '#fff', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: (c) => c.dataset.label + ': ' + c.parsed.y.toFixed(2) + 'h' } } }, interaction: { intersect: false, mode: 'index' } } }); }
             }
         }
-        function salvar(silencioso = false) { 
-            localStorage.setItem(CHAVE_ATUAL, JSON.stringify({ registros, jornadaDiaria, valorHoraNormal, observacoes, salarioBaseMensal, ferias, extras, cargaHorariaSemanal, salariosRecebidos })); 
-            if(!silencioso) mostrarToast('✅ Dados guardados!'); 
+
+        function salvar(silencioso = false) {
+            localStorage.setItem(CHAVE_ATUAL, JSON.stringify({ registros, jornadaDiaria, valorHoraNormal, observacoes, salarioBaseMensal, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos }));
+            if(!silencioso) mostrarToast('✅ Dados guardados!');
         }
-        function salvarAuto() { localStorage.setItem(CHAVE_ATUAL, JSON.stringify({ registros, jornadaDiaria, valorHoraNormal, observacoes, salarioBaseMensal, ferias, extras, cargaHorariaSemanal, salariosRecebidos })); }
-        function salvarObservacao() { const textarea = document.getElementById('obs-textarea'); if (textarea) { const obsKey = `${ano}-${mes}`; observacoes[obsKey] = textarea.value; salvarAuto(); mostrarToast('✅ Observação salva!'); } }
+        function salvarAuto() { localStorage.setItem(CHAVE_ATUAL, JSON.stringify({ registros, jornadaDiaria, valorHoraNormal, observacoes, salarioBaseMensal, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos })); }
+        function salvarObservacao() { const t = document.getElementById('obs-textarea'); if (t) { observacoes[`${ano}-${mes}`] = t.value; salvarAuto(); mostrarToast('✅ Observação salva!'); } }
 
         window.salvarExtras = function() {
             const chaveMes = `${ano}-${mes}`;
             if (!extras[chaveMes]) extras[chaveMes] = { bonus: [], descontos: [] };
-            
             const bonusInputs = document.querySelectorAll('.input-bonus-item');
             const descontoInputs = document.querySelectorAll('.input-desconto-item');
-            
             extras[chaveMes].bonus = Array.from(bonusInputs).map(input => {
                 const desc = input.parentElement.parentElement.querySelector('input[type="text"]').value;
-                const val = parseFloat(input.value.replace(/\./g, '').replace(',', '.')) || 0;
+                const val = parseFloat(input.value.replace(/\./g,'').replace(',','.')) || 0;
                 return { desc: desc || 'Bônus', valor: val };
-            }).filter(item => item.valor > 0 || item.desc !== 'Bônus');
-
+            }).filter(i => i.valor > 0 || i.desc !== 'Bônus');
             extras[chaveMes].descontos = Array.from(descontoInputs).map(input => {
                 const desc = input.parentElement.parentElement.querySelector('input[type="text"]').value;
-                const val = parseFloat(input.value.replace(/\./g, '').replace(',', '.')) || 0;
+                const val = parseFloat(input.value.replace(/\./g,'').replace(',','.')) || 0;
                 return { desc: desc || 'Desconto', valor: val };
-            }).filter(item => item.valor > 0 || item.desc !== 'Desconto');
-
-            salvarAuto();
-            renderizar();
-            mostrarToast('✅ Valores extras atualizados!');
+            }).filter(i => i.valor > 0 || i.desc !== 'Desconto');
+            salvarAuto(); renderizar(); mostrarToast('✅ Valores extras atualizados!');
         };
-
-        window.adicionarBonus = function() { const chaveMes = `${ano}-${mes}`; if (!extras[chaveMes]) extras[chaveMes] = { bonus: [], descontos: [] }; extras[chaveMes].bonus.push({ desc: '', valor: 0 }); renderizar(); };
-        window.removerBonus = function(index) { const chaveMes = `${ano}-${mes}`; if (extras[chaveMes] && extras[chaveMes].bonus) { extras[chaveMes].bonus.splice(index, 1); salvarAuto(); renderizar(); } };
-        window.adicionarDesconto = function() { const chaveMes = `${ano}-${mes}`; if (!extras[chaveMes]) extras[chaveMes] = { bonus: [], descontos: [] }; extras[chaveMes].descontos.push({ desc: '', valor: 0 }); renderizar(); };
-        window.removerDesconto = function(index) { const chaveMes = `${ano}-${mes}`; if (extras[chaveMes] && extras[chaveMes].descontos) { extras[chaveMes].descontos.splice(index, 1); salvarAuto(); renderizar(); } };
+        window.adicionarBonus = function() { const k = `${ano}-${mes}`; if (!extras[k]) extras[k] = { bonus: [], descontos: [] }; extras[k].bonus.push({ desc: '', valor: 0 }); renderizar(); };
+        window.removerBonus = function(i) { const k = `${ano}-${mes}`; if (extras[k]?.bonus) { extras[k].bonus.splice(i,1); salvarAuto(); renderizar(); } };
+        window.adicionarDesconto = function() { const k = `${ano}-${mes}`; if (!extras[k]) extras[k] = { bonus: [], descontos: [] }; extras[k].descontos.push({ desc: '', valor: 0 }); renderizar(); };
+        window.removerDesconto = function(i) { const k = `${ano}-${mes}`; if (extras[k]?.descontos) { extras[k].descontos.splice(i,1); salvarAuto(); renderizar(); } };
 
         function toggleFeriadoManual(chave) { if (!registros[chave]) registros[chave] = {}; registros[chave].feriadoManual = !registros[chave].feriadoManual; salvarAuto(); recalcularTotais(); renderizar(); }
         function toggleFeriadoManualDoDia() {
             const chave = `${ano}-${mes}-${diaSelecionado}`; const eraManual = registros[chave] && registros[chave].feriadoManual === true;
             if (!registros[chave]) registros[chave] = {}; registros[chave].feriadoManual = !registros[chave].feriadoManual;
             salvarAuto(); recalcularTotais(); renderizar();
-            if (!eraManual) { mostrarToast('✅ Dia marcado como 100%'); } else { mostrarToast('↩️ Marcação 100% removida'); }
+            if (!eraManual) mostrarToast('✅ Dia marcado como 100%'); else mostrarToast('↩️ Marcação 100% removida');
         }
 
         function abrirModalFerias() {
             const inicio = prompt('Dia de INÍCIO das férias (1-31):', '1'); if (!inicio) return;
             const fim = prompt('Dia de FIM das férias (1-31):', inicio); if (!fim) return;
             const di = parseInt(inicio); const df = parseInt(fim);
-            if (isNaN(di) || isNaN(df) || di < 1 || di > 31 || df < 1 || df > 31 || di > df) { mostrarToast('⚠️ Período inválido!'); return; }
+            if (isNaN(di)||isNaN(df)||di<1||di>31||df<1||df>31||di>df) { mostrarToast('⚠️ Período inválido!'); return; }
             const maxDia = diasNoMes(ano, mes); const ini = Math.min(di, maxDia); const fmm = Math.min(df, maxDia);
-            for (let d = ini; d <= fmm; d++) { const chave = `${ano}-${mes}-${d}`; ferias[chave] = { inicio: (d === ini), fim: (d === fmm) }; if (registros[chave]) delete registros[chave]; }
+            for (let d = ini; d <= fmm; d++) { const k = `${ano}-${mes}-${d}`; ferias[k] = { inicio: (d===ini), fim: (d===fmm) }; if (registros[k]) delete registros[k]; }
             salvarAuto(); recalcularTotais(); renderizar(); mostrarToast(`🏖️ Férias de ${ini} a ${fmm}/${mes+1} marcadas!`);
         }
-
         function limparFerias() {
             const chaves = Object.keys(ferias).filter(k => k.startsWith(`${ano}-${mes}-`));
             if (chaves.length === 0) { mostrarToast('⚠️ Nenhuma férias neste mês'); return; }
@@ -734,31 +639,31 @@
             if (d < 1) { m--; if (m < 0) { m = 11; a--; } d = diasNoMes(a, m); } else if (d > diasNoMes(a, m)) { m++; if (m > 11) { m = 0; a++; } d = 1; }
             diaSelecionado = d; mes = m; ano = a; recalcularTotais(); renderizar();
         }
-        function irParaHoje() { const hoje = new Date(); ano = hoje.getFullYear(); mes = hoje.getMonth(); diaSelecionado = hoje.getDate(); recalcularTotais(); renderizar(); mostrarToast('📅 Voltou para hoje'); }
+        function irParaHoje() { const h = new Date(); ano = h.getFullYear(); mes = h.getMonth(); diaSelecionado = h.getDate(); recalcularTotais(); renderizar(); mostrarToast('📅 Voltou para hoje'); }
         function toggleCalendario(event) {
             if (event) event.stopPropagation();
             const pop = document.getElementById('calendar-popover'); if (!pop) return;
             calMesAberto = mes; calAnoAberto = ano; const isOpen = pop.classList.contains('open');
-            if (isOpen) { pop.classList.remove('open'); } else { renderCalendario(); pop.classList.add('open'); }
+            if (isOpen) pop.classList.remove('open'); else { renderCalendario(); pop.classList.add('open'); }
         }
-        function fecharCalendario() { const pop = document.getElementById('calendar-popover'); if (pop) pop.classList.remove('open'); }
+        function fecharCalendario() { const p = document.getElementById('calendar-popover'); if (p) p.classList.remove('open'); }
         function calMudarMes(delta, event) { if (event) event.stopPropagation(); calMesAberto += delta; if (calMesAberto < 0) { calMesAberto = 11; calAnoAberto--; } if (calMesAberto > 11) { calMesAberto = 0; calAnoAberto++; } renderCalendario(); }
 
         function renderCalendario() {
             const pop = document.getElementById('calendar-popover'); if (!pop) return;
-            const hoje = new Date(); const primeiroDia = new Date(calAnoAberto, calMesAberto, 1).getDay(); const totalDias = diasNoMes(calAnoAberto, calMesAberto); const diasMesAnterior = diasNoMes(calAnoAberto, calMesAberto - 1);
+            const hoje = new Date(); const primeiroDia = new Date(calAnoAberto, calMesAberto, 1).getDay(); const totalDias = diasNoMes(calAnoAberto, calMesAberto); const diasMesAnt = diasNoMes(calAnoAberto, calMesAberto - 1);
             let gridHTML = '';
-            for (let i = primeiroDia - 1; i >= 0; i--) { const d = diasMesAnterior - i; gridHTML += `<div class="calendar-day other-month">${d}</div>`; }
+            for (let i = primeiroDia - 1; i >= 0; i--) gridHTML += `<div class="calendar-day other-month">${diasMesAnt - i}</div>`;
             for (let d = 1; d <= totalDias; d++) {
                 const dt = new Date(calAnoAberto, calMesAberto, d); const sem = dt.getDay(); const chave = `${calAnoAberto}-${calMesAberto}-${d}`; const reg = registros[chave]; const fer = isFeriado(calMesAberto, d, calAnoAberto); const fer2 = ferias[chave];
-                let classes = 'calendar-day'; if (sem === 0) classes += ' weekend sunday'; else if (sem === 6) classes += ' weekend';
-                if (calAnoAberto === hoje.getFullYear() && calMesAberto === hoje.getMonth() && d === hoje.getDate()) classes += ' today';
-                if (calAnoAberto === ano && calMesAberto === mes && d === diaSelecionado) classes += ' selected';
-                if (fer) classes += ' feriado'; if (fer2) classes += ' ferias'; if (reg && (reg.ent1 || reg.sai1 || reg.ent2 || reg.sai2) && !fer && !fer2) classes += ' has-record';
-                gridHTML += `<div class="${classes}" onclick="selecionarDiaCalendario(${calAnoAberto}, ${calMesAberto}, ${d})">${d}</div>`;
+                let cls = 'calendar-day'; if (sem === 0) cls += ' weekend sunday'; else if (sem === 6) cls += ' weekend';
+                if (calAnoAberto === hoje.getFullYear() && calMesAberto === hoje.getMonth() && d === hoje.getDate()) cls += ' today';
+                if (calAnoAberto === ano && calMesAberto === mes && d === diaSelecionado) cls += ' selected';
+                if (fer) cls += ' feriado'; if (fer2) cls += ' ferias'; if (reg && (reg.ent1||reg.sai1||reg.ent2||reg.sai2) && !fer && !fer2) cls += ' has-record';
+                gridHTML += `<div class="${cls}" onclick="selecionarDiaCalendario(${calAnoAberto}, ${calMesAberto}, ${d})">${d}</div>`;
             }
-            const totalCells = primeiroDia + totalDias; const resto = totalCells % 7;
-            if (resto !== 0) { for (let i = 1; i <= (7 - resto); i++) { gridHTML += `<div class="calendar-day other-month">${i}</div>`; } }
+            const resto = (primeiroDia + totalDias) % 7;
+            if (resto !== 0) for (let i = 1; i <= (7 - resto); i++) gridHTML += `<div class="calendar-day other-month">${i}</div>`;
             pop.innerHTML = `<div class="calendar-header"><button class="cal-nav" onclick="calMudarMes(-1, event)"><i class="fa-solid fa-chevron-left"></i></button><span class="cal-month">${mesesNomesCurto[calMesAberto]} ${calAnoAberto}</span><button class="cal-nav" onclick="calMudarMes(1, event)"><i class="fa-solid fa-chevron-right"></i></button></div><div class="calendar-weekdays"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="calendar-grid">${gridHTML}</div>`;
         }
         function selecionarDiaCalendario(a, m, d) { ano = a; mes = m; diaSelecionado = d; fecharCalendario(); recalcularTotais(); renderizar(); }
@@ -770,8 +675,8 @@
 
         function salvarManualPrimeiraTela() {
             const chaveSel = `${ano}-${mes}-${diaSelecionado}`; const e1 = document.getElementById('manual-ent1').value.trim(); const s1 = document.getElementById('manual-sai1').value.trim(); const e2 = document.getElementById('manual-ent2').value.trim(); const s2 = document.getElementById('manual-sai2').value.trim();
-            const validarHora = (h) => { if (!h) return true; const regex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/; return regex.test(h); };
-            if (!validarHora(e1) || !validarHora(s1) || !validarHora(e2) || !validarHora(s2)) { mostrarToast('⚠️ Formato inválido! Use HH:MM'); return; }
+            const validarHora = (h) => { if (!h) return true; return /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(h); };
+            if (!validarHora(e1)||!validarHora(s1)||!validarHora(e2)||!validarHora(s2)) { mostrarToast('⚠️ Formato inválido! Use HH:MM'); return; }
             if (!registros[chaveSel]) registros[chaveSel] = {};
             if (e1) registros[chaveSel].ent1 = e1; else delete registros[chaveSel].ent1;
             if (s1) registros[chaveSel].sai1 = s1; else delete registros[chaveSel].sai1;
@@ -779,53 +684,51 @@
             if (s2) registros[chaveSel].sai2 = s2; else delete registros[chaveSel].sai2;
             salvarAuto(); recalcularTotais(); renderizar(); mostrarToast(`✅ Horários salvos!`);
         }
-        function limparManualPrimeiraTela() { document.getElementById('manual-ent1').value = ''; document.getElementById('manual-sai1').value = ''; document.getElementById('manual-ent2').value = ''; document.getElementById('manual-sai2').value = ''; }
-        function mascaraHora(input) { let v = input.value.replace(/\D/g, ''); if (v.length > 4) v = v.slice(0, 4); if (v.length >= 3) v = v.slice(0, 2) + ':' + v.slice(2); input.value = v; }
-        function mascaraDinheiro(input) { let v = input.value.replace(/\D/g, ''); if (v === '') { input.value = ''; return; } v = (parseInt(v) / 100).toFixed(2) + ''; v = v.replace('.', ','); v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.'); input.value = v; }
+        function limparManualPrimeiraTela() { ['manual-ent1','manual-sai1','manual-ent2','manual-sai2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); }
+        function mascaraHora(input) { let v = input.value.replace(/\D/g,''); if (v.length > 4) v = v.slice(0,4); if (v.length >= 3) v = v.slice(0,2)+':'+v.slice(2); input.value = v; }
+        function mascaraDinheiro(input) { let v = input.value.replace(/\D/g,''); if (v === '') { input.value = ''; return; } v = (parseInt(v)/100).toFixed(2)+''; v = v.replace('.',','); v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g,'$1.'); input.value = v; }
 
-        function mudarMes(delta) { mes += delta; if (mes<0){mes=11;ano--;} if (mes>11){mes=0;ano++;} const maxDia = diasNoMes(ano, mes); if (diaSelecionado > maxDia) diaSelecionado = maxDia; recalcularTotais(); renderizar(); if (abaAtiva === 'dashboard' || abaAtiva === 'relatorio') setTimeout(initCharts, 50); }
+        function mudarMes(delta) { mes += delta; if (mes<0){mes=11;ano--;} if (mes>11){mes=0;ano++;} const md = diasNoMes(ano, mes); if (diaSelecionado > md) diaSelecionado = md; recalcularTotais(); renderizar(); if (abaAtiva === 'dashboard' || abaAtiva === 'relatorio') setTimeout(initCharts, 50); }
         function mostrarToast(msg) { const t = document.getElementById('toast'); if(t){ t.innerText = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); } }
         function mudarAba(nova) { abaAtiva = nova; fecharCalendario(); renderizar(); if (nova === 'dashboard' || nova === 'relatorio') setTimeout(initCharts, 100); }
-        function mudarMesRelatorio() { const sel = document.getElementById('rel-mes-selector'); if (!sel) return; const partes = sel.value.split('-'); relAnoSelecionado = parseInt(partes[0]); relMesSelecionado = parseInt(partes[1]); setTimeout(initCharts, 50); }
 
-        function requestBiometrics() {
-            const modal = document.getElementById('biometric-modal'); const progress = document.getElementById('auth-progress'); const status = document.getElementById('auth-status'); const icon = document.getElementById('modal-icon');
-            modal.style.display = 'flex'; progress.style.width = '0%'; progress.style.transition = 'none'; status.innerText = "Lendo digital..."; status.style.color = "#94a3b8"; icon.className = "fa-solid fa-fingerprint animate-pulse"; icon.style.color = "var(--primary)";
-            setTimeout(() => { progress.style.transition = 'width 1.5s ease-in-out'; progress.style.width = '100%'; status.innerText = "Autenticando no servidor..."; status.style.color = "var(--primary)";
-                setTimeout(() => { status.innerText = "Sucesso!"; status.style.color = "#10b981"; icon.className = "fa-solid fa-check-circle"; icon.style.color = "#10b981";
-                    setTimeout(() => { modal.style.display = 'none'; registrarPontoAutomatico(); }, 800);
-                }, 1500);
-            }, 300);
-        }
-
-        function registrarPontoAutomatico() {
-            const hoje = new Date(); const d = hoje.getDate(); const m = hoje.getMonth(); const a = hoje.getFullYear(); const chaveHoje = `${a}-${m}-${d}`;
-            const horaAtual = hoje.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            if (!registros[chaveHoje]) registros[chaveHoje] = {}; let r = registros[chaveHoje];
-            let msg = "";
-            if (!r.ent1) { r.ent1 = horaAtual; msg = "Entrada 1 registrada"; } else if (!r.sai1) { r.sai1 = horaAtual; msg = "Início de Pausa registrado"; } else if (!r.ent2) { r.ent2 = horaAtual; msg = "Retorno de Pausa registrado"; } else if (!r.sai2) { r.sai2 = horaAtual; msg = "Saída Final registrada"; }
-            const btn = document.getElementById('fingerprint-btn'); if (btn) { btn.classList.add('animate-check'); setTimeout(() => btn.classList.remove('animate-check'), 1000); }
-            mostrarToast(`✅ ${msg} às ${horaAtual}`);
-            ano = a; mes = m; diaSelecionado = d; salvarAuto(); recalcularTotais(); setTimeout(renderizar, 1000);
-        }
-
-        setInterval(() => {
-            const clockElem = document.getElementById('bio-clock'); const dateElem = document.getElementById('bio-date');
-            if (clockElem && dateElem) { const now = new Date(); clockElem.innerText = now.toLocaleTimeString('pt-BR', { hour12: false }); const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }; let ds = now.toLocaleDateString('pt-BR', options); dateElem.innerText = ds.charAt(0).toUpperCase() + ds.slice(1); }
-        }, 1000);
-
-        window.salvarRecebimento = function() {
-            const mesEl = document.getElementById('rc-mes-selector');
-            const valorEl = document.getElementById('rc-valor');
-            if (!mesEl || !valorEl) return;
-            const mesStr = mesEl.value;
-            const valorStr = valorEl.value.replace(/\./g, '').replace(',', '.');
-            const valor = parseFloat(valorStr);
-            if (isNaN(valor) || valor < 0) { mostrarToast('⚠️ Valor inválido!'); return; }
-            salariosRecebidos[mesStr] = valor;
-            salvarAuto();
+        function mudarMesRelatorio() {
+            const sel = document.getElementById('rel-mes-selector');
+            if (!sel) return;
+            const partes = sel.value.split('-');
+            relAnoSelecionado = parseInt(partes[0]);
+            relMesSelecionado = parseInt(partes[1]);
             renderizar();
-            mostrarToast(`✅ Valor de R$ ${fmtMoeda(valor)} salvo!`);
+        }
+
+        window.mudarAnoRecebimentos = function(delta) { anoRecebimentos += delta; renderizar(); };
+        function calcularTotaisColuna(obj, anoRef) {
+            let soma = 0, qtd = 0;
+            for (let m = 0; m < 12; m++) {
+                const v = obj[`${anoRef}-${m}`];
+                if (v !== undefined && v !== null && !isNaN(v) && v > 0) { soma += v; qtd++; }
+            }
+            const v13 = obj[`${anoRef}-12`];
+            const somaCom13 = soma + ((v13 !== undefined && v13 !== null && !isNaN(v13)) ? v13 : 0);
+            const media = qtd > 0 ? soma / qtd : 0;
+            return { somaCom13, media, qtd };
+        }
+        window.salvarRecebimentos = function() {
+            const inputsBruto = document.querySelectorAll('.rec-input.bruto');
+            const inputsLiquido = document.querySelectorAll('.rec-input.liquido');
+            inputsBruto.forEach(inp => {
+                const mesIdx = parseInt(inp.dataset.mes);
+                const val = parseFloat(inp.value.replace(/\./g,'').replace(',','.')) || 0;
+                const key = `${anoRecebimentos}-${mesIdx}`;
+                if (val > 0) salariosBrutos[key] = val; else delete salariosBrutos[key];
+            });
+            inputsLiquido.forEach(inp => {
+                const mesIdx = parseInt(inp.dataset.mes);
+                const val = parseFloat(inp.value.replace(/\./g,'').replace(',','.')) || 0;
+                const key = `${anoRecebimentos}-${mesIdx}`;
+                if (val > 0) salariosLiquidos[key] = val; else delete salariosLiquidos[key];
+            });
+            salvarAuto(); renderizar(); mostrarToast('✅ Recebimentos salvos!');
         };
 
         function renderizar() {
@@ -839,108 +742,53 @@
                 const diffNormal = (mesAtual.normal - mesAnterior.normal) / 60; const diffHE50 = (mesAtual.extra50 - mesAnterior.extra50) / 60; const diffHE100 = (mesAtual.extra100 - mesAnterior.extra100) / 60;
                 function fmtDiff(v) { const sinal = v > 0 ? '+' : ''; const txt = sinal + v.toFixed(1) + 'h'; let arrow, cls; if (v > 0.5) { arrow = '▲'; cls = 'up'; } else if (v < -0.5) { arrow = '▼'; cls = 'down'; } else { arrow = '—'; cls = 'same'; } return `<span class="cmp-diff ${cls}">${arrow} ${txt}</span>`; }
                 const nomeMesAnt = mesesNomes[mAnt].substring(0,3);
-
-                const resumo = calcularResumoMes();
-                const saldoPositivo = resumo.saldo > 0;
-                const saldoNegativo = resumo.saldo < 0;
-                const saldoClass = saldoPositivo ? 'positive' : (saldoNegativo ? 'negative' : 'neutral');
-                const saldoPrefixo = saldoPositivo ? '+' : (saldoNegativo ? '-' : '');
-                const saldoLabel = saldoPositivo ? 'A MAIS' : (saldoNegativo ? 'A MENOS' : 'EM DIA');
-
-                let alertasHTML = '';
-                if (resumo.diasIncompletos > 0) {
-                    alertasHTML += `<div class="rm-alerta warn"><i class="fa-solid fa-triangle-exclamation"></i> ${resumo.diasIncompletos} ${resumo.diasIncompletos === 1 ? 'dia com registo incompleto' : 'dias com registos incompletos'}</div>`;
-                }
-                if (resumo.faltas > 0) {
-                    alertasHTML += `<div class="rm-alerta danger"><i class="fa-solid fa-circle-xmark"></i> ${resumo.faltas} ${resumo.faltas === 1 ? 'falta' : 'faltas'} sem registo</div>`;
-                }
-                if (resumo.diasIncompletos === 0 && resumo.faltas === 0 && resumo.diasTrabalhados > 0) {
-                    alertasHTML += `<div class="rm-alerta ok"><i class="fa-solid fa-circle-check"></i> Tudo em ordem! Sem faltas ou registos incompletos.</div>`;
-                }
-                if (resumo.diasTrabalhados === 0) {
-                    alertasHTML += `<div class="rm-alerta warn"><i class="fa-solid fa-circle-info"></i> Nenhum registo neste mês ainda.</div>`;
-                }
-
-                const receb = calcularRecebimentosAno(ano, mes);
-
-                let opcoesRC = '';
-                for (let i = 0; i < 12; i++) {
-                    const chave = `${ano}-${i}`;
-                    const temVal = salariosRecebidos[chave] !== undefined;
-                    const sel = (i === mes) ? 'selected' : '';
-                    opcoesRC += `<option value="${chave}" ${sel}>${mesesNomes[i]} ${ano}${temVal ? ' ✓' : ''}</option>`;
-                }
-
-                const valorMesAtual = salariosRecebidos[`${ano}-${mes}`] !== undefined ? salariosRecebidos[`${ano}-${mes}`].toFixed(2).replace('.', ',') : '';
-
                 corpo = `
                 <div class="aba-card">
                     <div class="aba-title"><i class="fa-solid fa-chart-pie"></i> Dashboard do Mês</div>
-                    
                     <div class="stats-grid">
                         <div class="stat-box blue"><span class="stat-label">Normal</span><div class="stat-val">${minToHora(cacheTotais.normal)}</div><div class="stat-money">R$ ${fmtMoeda(prev.valorNormal)}</div></div>
                         <div class="stat-box pink"><span class="stat-label">Extra 50%</span><div class="stat-val">${minToHora(cacheTotais.extra50)}</div><div class="stat-money">R$ ${fmtMoeda(prev.valorHe50)}</div></div>
                         <div class="stat-box purple"><span class="stat-label">Extra 100%</span><div class="stat-val">${minToHora(cacheTotais.extra100)}</div><div class="stat-money">R$ ${fmtMoeda(prev.valorHe100)}</div></div>
                         <div class="stat-box orange"><span class="stat-label">Total Geral</span><div class="stat-val">${minToHora(cacheTotais.trab)}</div></div>
                     </div>
-
-                    <div class="resumo-mes">
-                        <div class="rm-title"><i class="fa-solid fa-clipboard-list"></i> Resumo do Mês <span style="margin-left:auto; font-size:0.6rem; color:#64748b; text-transform:none; letter-spacing:0;">${cargaHorariaSemanal}h/semana</span></div>
-                        
-                        <div class="rm-grid">
-                            <div class="rm-item">
-                                <div class="rm-label">Dias Úteis</div>
-                                <div class="rm-value">${resumo.diasUteis}</div>
-                            </div>
-                            <div class="rm-item ok">
-                                <div class="rm-label">Trabalhados</div>
-                                <div class="rm-value">${resumo.diasTrabalhados}</div>
-                            </div>
-                            <div class="rm-item ${resumo.faltas > 0 ? 'warn' : ''}">
-                                <div class="rm-label">Faltas</div>
-                                <div class="rm-value">${resumo.faltas}</div>
+                    <div class="previsao-box" style="margin-top:10px;">
+                        <div class="prev-title"><i class="fa-solid fa-money-bill-wave"></i> Salário e Adicionais</div>
+                        <div class="previsao-linha"><span class="prev-label">Salário Base</span><span class="prev-value">R$ ${fmtMoeda(prev.salarioBase)}</span></div>
+                        <div class="previsao-linha"><span class="prev-label">Total Horas Extras (50% + 100%)</span><span class="prev-value" style="color:#ec4899;">R$ ${fmtMoeda(prev.valorHe50 + prev.valorHe100)}</span></div>
+                        <div class="previsao-linha"><span class="prev-label" style="color:#8b5cf6;"><i class="fa-solid fa-moon"></i> Adicional Noturno (${adicionalNoturnoPct}%)</span><span class="prev-value" style="color:#8b5cf6;">R$ ${fmtMoeda(prev.valorNoturno)}</span></div>
+                        <div style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:12px;margin-top:15px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(16,185,129,0.15);padding-bottom:8px;"><span class="prev-label" style="color:#10b981;font-weight:800;"><i class="fa-solid fa-plus-circle"></i> Bonificações</span></div>
+                            <div id="lista-bonus" style="display:flex;flex-direction:column;gap:8px;">
+                                ${(extras[`${ano}-${mes}`]?.bonus || []).map((b,i) => `
+                                    <div style="display:flex;gap:6px;align-items:center;background:rgba(0,0,0,0.2);padding:6px;border-radius:8px;">
+                                        <input type="text" placeholder="Descrição" value="${b.desc}" style="flex:1;background:transparent;border:none;color:#fff;font-size:0.75rem;outline:none;" onchange="salvarExtras()">
+                                        <div style="display:flex;align-items:center;background:rgba(255,255,255,0.08);border-radius:6px;padding:0 8px;border:1px solid rgba(16,185,129,0.3);"><span style="color:#10b981;font-weight:bold;font-size:0.7rem;">R$</span><input type="text" inputmode="numeric" class="input-bonus-item" placeholder="0,00" value="${b.valor > 0 ? b.valor.toFixed(2).replace('.',',') : ''}" style="width:60px;background:transparent;border:none;color:#10b981;padding:6px 4px;text-align:right;font-weight:bold;font-size:0.8rem;outline:none;" oninput="mascaraDinheiro(this)" onchange="salvarExtras()"></div>
+                                        <button onclick="removerBonus(${i})" style="background:rgba(239,68,68,0.2);border:none;color:#ef4444;padding:6px 8px;border-radius:6px;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>`).join('')}
+                                <button onclick="adicionarBonus()" style="background:transparent;border:1px dashed #10b981;color:#10b981;padding:8px;border-radius:8px;cursor:pointer;font-size:0.7rem;font-weight:bold;"><i class="fa-solid fa-plus"></i> Adicionar Bonificação</button>
                             </div>
                         </div>
-
-                        <div class="rm-saldo ${saldoClass}">
-                            <span class="rm-saldo-label">Saldo (${saldoLabel})</span>
-                            <span class="rm-saldo-value">${saldoPrefixo}${minToHora(resumo.saldo)}</span>
+                        <div style="background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:12px;margin-top:10px;margin-bottom:15px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(239,68,68,0.15);padding-bottom:8px;"><span class="prev-label" style="color:#ef4444;font-weight:800;"><i class="fa-solid fa-minus-circle"></i> Descontos Extras</span></div>
+                            <div id="lista-desconto" style="display:flex;flex-direction:column;gap:8px;">
+                                ${(extras[`${ano}-${mes}`]?.descontos || []).map((d,i) => `
+                                    <div style="display:flex;gap:6px;align-items:center;background:rgba(0,0,0,0.2);padding:6px;border-radius:8px;">
+                                        <input type="text" placeholder="Descrição" value="${d.desc}" style="flex:1;background:transparent;border:none;color:#fff;font-size:0.75rem;outline:none;" onchange="salvarExtras()">
+                                        <div style="display:flex;align-items:center;background:rgba(255,255,255,0.08);border-radius:6px;padding:0 8px;border:1px solid rgba(239,68,68,0.3);"><span style="color:#ef4444;font-weight:bold;font-size:0.7rem;">R$</span><input type="text" inputmode="numeric" class="input-desconto-item" placeholder="0,00" value="${d.valor > 0 ? d.valor.toFixed(2).replace('.',',') : ''}" style="width:60px;background:transparent;border:none;color:#ef4444;padding:6px 4px;text-align:right;font-weight:bold;font-size:0.8rem;outline:none;" oninput="mascaraDinheiro(this)" onchange="salvarExtras()"></div>
+                                        <button onclick="removerDesconto(${i})" style="background:rgba(239,68,68,0.2);border:none;color:#ef4444;padding:6px 8px;border-radius:6px;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>`).join('')}
+                                <button onclick="adicionarDesconto()" style="background:transparent;border:1px dashed #ef4444;color:#ef4444;padding:8px;border-radius:8px;cursor:pointer;font-size:0.7rem;font-weight:bold;"><i class="fa-solid fa-plus"></i> Adicionar Desconto</button>
+                            </div>
                         </div>
-
-                        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8; margin-top: 10px; padding: 0 4px;">
-                            <span>Previsto: <b style="color:#fff;">${minToHora(resumo.horasPrevistas)}</b></span>
-                            <span>Trabalhado: <b style="color:#fff;">${minToHora(cacheTotais.trab)}</b></span>
-                        </div>
-
-                        ${alertasHTML ? `<div class="rm-alertas">${alertasHTML}</div>` : ''}
+                        <div class="previsao-linha" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;margin-top:8px;"><span class="prev-label" style="color:#10b981;font-weight:800;">Total Bruto</span><span class="prev-value" style="color:#10b981;">R$ ${fmtMoeda(prev.totalBruto)}</span></div>
+                        <div class="previsao-linha desconto"><span class="prev-label">INSS</span><span class="prev-value">- R$ ${fmtMoeda(prev.inss)}</span></div>
+                        <div class="previsao-linha desconto"><span class="prev-label">IRRF</span><span class="prev-value">- R$ ${fmtMoeda(prev.irrf)}</span></div>
+                        <div class="previsao-total"><span class="prev-label">💰 Líquido Previsto</span><span class="prev-value">R$ ${fmtMoeda(prev.liquido)}</span></div>
                     </div>
-
-                    <div class="recebimentos-box">
-                        <div class="rc-title"><i class="fa-solid fa-wallet"></i> Recebimentos do Ano</div>
-                        <div class="rc-input-row">
-                            <select id="rc-mes-selector">
-                                ${opcoesRC}
-                            </select>
-                            <input type="text" id="rc-valor" inputmode="numeric" placeholder="R$ 0,00" value="${valorMesAtual}" oninput="mascaraDinheiro(this)">
-                        </div>
-                        <button class="rc-save-btn" onclick="salvarRecebimento()"><i class="fa-solid fa-floppy-disk"></i> Salvar Valor</button>
-                        <div class="rc-stats">
-                            <div class="rc-stat">
-                                <div class="rc-stat-label">Soma Total (${mesesNomes[0].substring(0,3)} → ${mesesNomes[mes].substring(0,3)})</div>
-                                <div class="rc-stat-value">R$ ${fmtMoeda(receb.soma)}</div>
-                            </div>
-                            <div class="rc-stat media">
-                                <div class="rc-stat-label">Média (${receb.mesesComValor} ${receb.mesesComValor === 1 ? 'mês' : 'meses'})</div>
-                                <div class="rc-stat-value">R$ ${fmtMoeda(receb.media)}</div>
-                            </div>
-                        </div>
-                        <div class="rc-info">${receb.mesesComValor === 0 ? 'Nenhum valor registado neste ano.' : `Baseado em ${receb.mesesComValor} ${receb.mesesComValor === 1 ? 'mês anotado' : 'meses anotados'} de ${ano}.`}</div>
-                    </div>
-                    
-                    <div class="chart-card" style="height: 250px; margin-top: 20px; margin-bottom: 20px;"><canvas id="chartDist"></canvas></div>
-                    <div class="aba-title" style="margin-top: 25px;"><i class="fa-solid fa-chart-line"></i> Evolução Mensal (6 meses)</div>
-                    <div class="chart-card" style="height: 280px; margin-bottom: 20px;"><canvas id="chartDistLinha"></canvas></div>
-                    <div class="aba-title" style="margin-top: 25px;"><i class="fa-solid fa-arrows-left-right"></i> Comparativo com ${nomeMesAnt}</div>
+                    <div class="chart-card" style="height:250px;margin-top:20px;margin-bottom:20px;"><canvas id="chartDist"></canvas></div>
+                    <div class="aba-title" style="margin-top:25px;"><i class="fa-solid fa-chart-line"></i> Evolução Mensal (6 meses)</div>
+                    <div class="chart-card" style="height:280px;margin-bottom:20px;"><canvas id="chartDistLinha"></canvas></div>
+                    <div class="aba-title" style="margin-top:25px;"><i class="fa-solid fa-arrows-left-right"></i> Comparativo com ${nomeMesAnt}</div>
                     <div class="compare-grid">
                         <div class="compare-card"><div class="cmp-label">Normal</div><div class="cmp-value" style="color:#39C6FF;">${minToHora(mesAtual.normal)}</div>${fmtDiff(diffNormal)}<span class="cmp-vs">vs ${nomeMesAnt}</span></div>
                         <div class="compare-card"><div class="cmp-label">HE 50%</div><div class="cmp-value" style="color:#ec4899;">${minToHora(mesAtual.extra50)}</div>${fmtDiff(diffHE50)}<span class="cmp-vs">vs ${nomeMesAnt}</span></div>
@@ -948,40 +796,86 @@
                     </div>
                 </div>`;
             } else if (abaAtiva === 'relatorio') {
-                const dados = getDadosTrimestres(relAnoSelecionado); const labels = getLabelsTrimestres(); const cores = ['r1', 'r2', 'r3', 'r4'];
-                let cards50 = dados.map((d, i) => `<div class="relatorio-card ${cores[i]}"><div class="q-label">${labels[i]}</div><div class="q-total">${minToHora(d.extra50)}</div><div class="q-money">R$ ${(d.extra50/60 * valorHoraNormal * 1.5).toFixed(2)}</div></div>`).join('');
+                const dados = getDadosTrimestres(relAnoSelecionado); const labels = getLabelsTrimestres(); const cores = ['r1','r2','r3','r4'];
+                let cards50 = dados.map((d,i) => `<div class="relatorio-card ${cores[i]}"><div class="q-label">${labels[i]}</div><div class="q-total">${minToHora(d.extra50)}</div><div class="q-money">R$ ${(d.extra50/60*valorHoraNormal*1.5).toFixed(2)}</div></div>`).join('');
                 let opcoesMes = '';
-                for (let i = 0; i < 12; i++) { const sel = (i === relMesSelecionado) ? 'selected' : ''; opcoesMes += `<option value="${relAnoSelecionado}-${i}" ${sel}>${mesesNomes[i]}/${relAnoSelecionado}</option>`; }
-                for (let i = 0; i < 12; i++) { opcoesMes += `<option value="${relAnoSelecionado-1}-${i}">${mesesNomes[i]}/${relAnoSelecionado-1}</option>`; }
+                for (let i = 0; i < 12; i++) opcoesMes += `<option value="${relAnoSelecionado}-${i}" ${i===relMesSelecionado?'selected':''}>${mesesNomes[i]}/${relAnoSelecionado}</option>`;
+                for (let i = 0; i < 12; i++) opcoesMes += `<option value="${relAnoSelecionado-1}-${i}">${mesesNomes[i]}/${relAnoSelecionado-1}</option>`;
                 corpo = `
                 <div class="aba-card">
                     <div class="aba-title"><i class="fa-solid fa-calendar-alt"></i> Relatório</div>
                     <div class="mes-selector"><label><i class="fa-solid fa-filter"></i> Período:</label><select id="rel-mes-selector" onchange="mudarMesRelatorio()">${opcoesMes}</select></div>
                     <div class="relatorio-wrapper"><div class="relatorio-section"><div class="section-title"><i class="fa-regular fa-clock"></i> Horas Extras 50% por Trimestre</div><div class="relatorio-grid">${cards50}</div></div></div>
-                    <div class="chart-grid-3"><div class="chart-card"><canvas id="chartTrimestre"></canvas></div><div class="chart-card"><canvas id="chartMensal"></canvas></div><div class="chart-card"><canvas id="chartSemanal"></canvas></div><div class="chart-card chart-card-full" style="height: 350px;"><canvas id="chartDiario"></canvas></div></div>
+                    <div class="chart-grid-3"><div class="chart-card"><canvas id="chartTrimestre"></canvas></div><div class="chart-card"><canvas id="chartMensal"></canvas></div><div class="chart-card"><canvas id="chartSemanal"></canvas></div><div class="chart-card chart-card-full" style="height:350px;"><canvas id="chartDiario"></canvas></div></div>
                 </div>`;
             } else if (abaAtiva === 'lancamentos') {
                 let rows = '';
+                const temFalta = temAlgumaFaltaNoMes();
                 for (let d = 1; d <= td; d++) {
                     const dt = new Date(ano, mes, d), sem = dt.getDay(), k = `${ano}-${mes}-${d}`, st = calcularValoresDia(k, sem, mes, d, ano), fer = isFeriado(mes, d, ano);
                     const reg = registros[k] || {}; const isFer = estaDeFerias(k);
-                    let rowClass = (sem === 6) ? 'weekend-sat' : (sem === 0) ? 'weekend-sun' : 'weekday'; if (isFer) rowClass = 'ferias-row';
+                    const stDia = statusDia(k, sem, d);
+                    let rowClass = (sem === 6) ? 'weekend-sat' : (sem === 0) ? 'weekend-sun' : 'weekday';
+                    if (isFer) rowClass = 'ferias-row';
+                    else if (stDia === 'faltante') rowClass = 'dia-faltante';
+                    else if (stDia === 'incompleto') rowClass = 'dia-incompleto';
                     const isFeriadoManual = reg.feriadoManual ? true : false;
-                    const btn100 = `<span onclick="toggleFeriadoManual('${k}')" style="cursor:pointer; display:inline-block; margin-left:6px; padding: 2px 5px; border-radius:6px; font-size:0.6rem; font-weight:800; background:${isFeriadoManual ? '#C77DFF' : 'rgba(255,255,255,0.05)'}; color:${isFeriadoManual ? '#fff' : '#64748b'}; border: 1px solid ${isFeriadoManual ? '#C77DFF' : '#475569'}; transition: all 0.2s;" title="Ativar/Desativar 100% Manual">100%</span>`;
+                    const btn100 = `<span onclick="toggleFeriadoManual('${k}')" style="cursor:pointer;display:inline-block;margin-left:6px;padding:2px 5px;border-radius:6px;font-size:0.6rem;font-weight:800;background:${isFeriadoManual?'#C77DFF':'rgba(255,255,255,0.05)'};color:${isFeriadoManual?'#fff':'#64748b'};border:1px solid ${isFeriadoManual?'#C77DFF':'#475569'};transition:all 0.2s;" title="Ativar/Desativar 100% Manual">100%</span>`;
                     const cellHora = (v) => v ? `<span class="hora-cell">${v}</span>` : `<span class="hora-cell vazia">--:--</span>`;
-                    if (isFer) { rows += `<tr class="${rowClass}"><td style="font-weight:800">${d.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')}</td><td>${diasNomes[sem]} 🏖️ FÉRIAS</td><td colspan="8" style="color:#C77DFF; font-style:italic;">Período de férias</td></tr>`; } 
-                    else { rows += `<tr class="${rowClass}"><td style="font-weight:800">${d.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')}</td><td style="color:${sem===0?'#7B2EFF':(sem===6?'#39C6FF':'#94a3b8')}">${diasNomes[sem]}${fer ? ' (' + fer + ')' : ''} ${sem !== 0 ? btn100 : ''}</td><td>${cellHora(reg.ent1)}</td><td>${cellHora(reg.sai1)}</td><td>${cellHora(reg.ent2)}</td><td>${cellHora(reg.sai2)}</td><td class="col-total" style="font-weight:900">${minToHora(st.trab)}</td><td class="col-norm" style="color:#39C6FF">${minToHora(st.normal)}</td><td class="col-50" style="color:#C77DFF">${minToHora(st.extra50)}</td><td class="col-100" style="color:#7B2EFF">${minToHora(st.extra100)}</td></tr>`; }
+                    if (isFer) { rows += `<tr class="${rowClass}"><td style="font-weight:800">${d.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')}</td><td>${diasNomes[sem]} 🏖️ FÉRIAS</td><td colspan="8" style="color:#C77DFF;font-style:italic;">Período de férias</td></tr>`; } 
+                    else { rows += `<tr class="${rowClass}"><td style="font-weight:800">${d.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')}</td><td style="color:${sem===0?'#7B2EFF':(sem===6?'#39C6FF':'#94a3b8')}">${diasNomes[sem]}${fer?' ('+fer+')':''} ${sem!==0?btn100:''}</td><td>${cellHora(reg.ent1)}</td><td>${cellHora(reg.sai1)}</td><td>${cellHora(reg.ent2)}</td><td>${cellHora(reg.sai2)}</td><td class="col-total" style="font-weight:900">${minToHora(st.trab)}</td><td class="col-norm" style="color:#39C6FF">${minToHora(st.normal)}</td><td class="col-50" style="color:#C77DFF">${minToHora(st.extra50)}</td><td class="col-100" style="color:#7B2EFF">${minToHora(st.extra100)}</td></tr>`; }
                 }
                 const obsKey = `${ano}-${mes}`; const obsValue = observacoes[obsKey] || '';
                 corpo = `
                 <div class="aba-card">
-                    <div class="aba-title"><i class="fa-solid fa-list-check"></i> Lançamentos <span class="readonly-badge"><i class="fa-solid fa-eye"></i> Somente Leitura</span></div>
+                    <div class="aba-title ${temFalta?'tem-faltas':''}"><i class="fa-solid fa-list-check"></i> Lançamentos ${temFalta?'<span style="color:#ef4444;font-size:0.65rem;margin-left:auto;font-weight:900;letter-spacing:1px;">⚠ FALTAS</span>':''}<span class="readonly-badge"><i class="fa-solid fa-eye"></i> Somente Leitura</span></div>
                     <div class="table-container"><div class="scroll-area"><table>
                         <thead><tr><th>Data</th><th>Dia</th><th>E1</th><th>S1</th><th>E2</th><th>S2</th><th>Total</th><th>Norm</th><th>50%</th><th>100%</th></tr></thead>
                         <tbody>${rows}</tbody>
-                        <tfoot style="background: rgba(57, 198, 255, 0.1); font-weight: bold;"><tr><td colspan="6" style="text-align: right; padding-right: 15px;">TOTAIS</td><td class="tot-trab">${minToHora(cacheTotais.trab)}</td><td class="tot-norm" style="color:#39C6FF">${minToHora(cacheTotais.normal)}</td><td class="tot-50" style="color:#C77DFF">${minToHora(cacheTotais.extra50)}</td><td class="tot-100" style="color:#7B2EFF">${minToHora(cacheTotais.extra100)}</td></tr></tfoot>
+                        <tfoot style="background:rgba(57,198,255,0.1);font-weight:bold;"><tr><td colspan="6" style="text-align:right;padding-right:15px;">TOTAIS</td><td class="tot-trab">${minToHora(cacheTotais.trab)}</td><td class="tot-norm" style="color:#39C6FF">${minToHora(cacheTotais.normal)}</td><td class="tot-50" style="color:#C77DFF">${minToHora(cacheTotais.extra50)}</td><td class="tot-100" style="color:#7B2EFF">${minToHora(cacheTotais.extra100)}</td></tr></tfoot>
                     </table></div></div>
                     <div class="obs-container"><div class="obs-title"><i class="fa-regular fa-note-sticky"></i> Observações do Mês</div><textarea id="obs-textarea" class="obs-textarea" placeholder="Digite suas observações sobre este mês..." onchange="salvarObservacao()">${obsValue}</textarea><div class="obs-footer"><button class="btn-save-obs" onclick="salvarObservacao()"><i class="fa-regular fa-floppy-disk"></i> Salvar</button></div></div>
+                </div>`;
+            } else if (abaAtiva === 'recebimentos') {
+                let rows = '';
+                for (let m = 0; m < 12; m++) {
+                    const key = `${anoRecebimentos}-${m}`;
+                    const bruto = salariosBrutos[key] || 0;
+                    const liquido = salariosLiquidos[key] || 0;
+                    rows += `<tr>
+                        <td class="mes-nome">${mesesNomes[m]}</td>
+                        <td><input type="text" inputmode="numeric" class="rec-input bruto" data-mes="${m}" placeholder="0,00" value="${bruto > 0 ? bruto.toFixed(2).replace('.',',') : ''}" oninput="mascaraDinheiro(this)"></td>
+                        <td><input type="text" inputmode="numeric" class="rec-input liquido" data-mes="${m}" placeholder="0,00" value="${liquido > 0 ? liquido.toFixed(2).replace('.',',') : ''}" oninput="mascaraDinheiro(this)"></td>
+                    </tr>`;
+                }
+                const key13 = `${anoRecebimentos}-12`;
+                const b13 = salariosBrutos[key13] || 0;
+                const l13 = salariosLiquidos[key13] || 0;
+                rows += `<tr class="linha-13">
+                    <td class="mes-nome">13º Salário</td>
+                    <td><input type="text" inputmode="numeric" class="rec-input bruto" data-mes="12" placeholder="0,00" value="${b13 > 0 ? b13.toFixed(2).replace('.',',') : ''}" oninput="mascaraDinheiro(this)"></td>
+                    <td><input type="text" inputmode="numeric" class="rec-input liquido" data-mes="12" placeholder="0,00" value="${l13 > 0 ? l13.toFixed(2).replace('.',',') : ''}" oninput="mascaraDinheiro(this)"></td>
+                </tr>`;
+                const totB = calcularTotaisColuna(salariosBrutos, anoRecebimentos);
+                const totL = calcularTotaisColuna(salariosLiquidos, anoRecebimentos);
+                corpo = `
+                <div class="aba-card">
+                    <div class="aba-title"><i class="fa-solid fa-hand-holding-dollar"></i> Recebimentos</div>
+                    <div class="rec-header">
+                        <button class="rec-nav-btn" onclick="mudarAnoRecebimentos(-1)" title="Ano anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                        <div class="rec-ano-display">${anoRecebimentos}</div>
+                        <button class="rec-nav-btn" onclick="mudarAnoRecebimentos(1)" title="Próximo ano"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="scroll-area"><table class="rec-tabela">
+                        <thead><tr><th style="text-align:left;padding-left:16px;">Mês</th><th class="bruto-col">Salário Bruto (R$)</th><th class="liquido-col">Salário Líquido (R$)</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot>
+                            <tr class="rec-total-row"><td class="total-label">Total</td><td class="total-valor-bruto">R$ ${fmtMoeda(totB.somaCom13)}</td><td class="total-valor-liquido">R$ ${fmtMoeda(totL.somaCom13)}</td></tr>
+                            <tr class="rec-media-row"><td class="media-label">Média</td><td class="media-valor-bruto">R$ ${fmtMoeda(totB.media)}</td><td class="media-valor-liquido">R$ ${fmtMoeda(totL.media)}</td></tr>
+                        </tfoot>
+                    </table></div>
+                    <div class="rec-footer-actions"><button class="rec-btn-salvar" onclick="salvarRecebimentos()"><i class="fa-regular fa-floppy-disk"></i> Salvar Recebimentos</button></div>
+                    <div class="rec-info">Total = 12 meses + 13º. Média = apenas os 12 meses preenchidos (13º não entra na média).</div>
                 </div>`;
             } else if (abaAtiva === 'config') {
                 const salarioBaseAtual = getSalarioBase();
@@ -991,28 +885,22 @@
                     <div class="config-section">
                         <div class="config-section-title"><i class="fa-solid fa-money-bill-wave"></i> Jornada e Salário</div>
                         <div class="config-grid">
-                            <div class="config-field"><label>Carga Horária Semanal</label>
-                                <select id="cfg-carga-semanal">
-                                    <option value="44" ${cargaHorariaSemanal === 44 ? 'selected' : ''}>44 horas/semana</option>
-                                    <option value="42" ${cargaHorariaSemanal === 42 ? 'selected' : ''}>42 horas/semana</option>
-                                    <option value="40" ${cargaHorariaSemanal === 40 ? 'selected' : ''}>40 horas/semana</option>
-                                </select>
-                            </div>
-                            <div class="config-field"><label>Jornada Diária (horas)</label><input type="text" id="cfg-jornada" value="${(jornadaDiaria/60).toFixed(2).replace('.', ',')}"></div>
-                            <div class="config-field"><label>Valor da Hora (R$)</label><input type="text" id="cfg-valor-hora" value="${valorHoraNormal.toFixed(2).replace('.', ',')}"></div>
-                            <div class="config-field"><label>Salário Base (R$)</label><input type="text" id="cfg-salario-base" value="${salarioBaseAtual.toFixed(2).replace('.', ',')}"></div>
+                            <div class="config-field"><label>Jornada Diária (horas)</label><input type="text" id="cfg-jornada" value="${(jornadaDiaria/60).toFixed(2).replace('.',',')}"></div>
+                            <div class="config-field"><label>Valor da Hora (R$)</label><input type="text" id="cfg-valor-hora" value="${valorHoraNormal.toFixed(2).replace('.',',')}"></div>
+                            <div class="config-field"><label>Salário Base (R$)</label><input type="text" id="cfg-salario-base" value="${salarioBaseAtual.toFixed(2).replace('.',',')}"></div>
+                            <div class="config-field"><label>Carga Horária Semanal</label><select id="cfg-carga-semanal"><option value="40" ${cargaHorariaSemanal===40?'selected':''}>40 horas</option><option value="42" ${cargaHorariaSemanal===42?'selected':''}>42 horas</option><option value="44" ${cargaHorariaSemanal===44?'selected':''}>44 horas</option></select></div>
                         </div>
-                        <div class="config-hint"><i class="fa-solid fa-circle-info"></i><span>A <b>Carga Horária Semanal</b> define o cálculo do "Previsto" no Resumo do Mês. A <b>Jornada Diária</b> continua a ser usada para calcular as Horas Extras diárias.</span></div>
+                        <div class="config-hint"><i class="fa-solid fa-circle-info"></i><span>Ao alterar o <b>Salário Base</b>, o Valor da Hora é recalculado (Salário ÷ 220). Se deixar 0, calcula automático.</span></div>
                         <div class="config-save-area"><button class="btn-save-config" onclick="salvarConfiguracoes()"><i class="fa-solid fa-floppy-disk"></i> Salvar Configurações</button></div>
                     </div>
                     <div class="config-section">
                         <div class="config-section-title"><i class="fa-solid fa-umbrella-beach"></i> Férias</div>
-                        <p style="font-size:0.75rem; color:#94a3b8; margin:0 0 12px 0; line-height:1.4;">Marque um período de férias no mês atual. Os dias ficam roxos e não contam como falta.</p>
+                        <p style="font-size:0.75rem;color:#94a3b8;margin:0 0 12px 0;line-height:1.4;">Marque um período de férias no mês atual. Os dias ficam roxos e não contam como falta.</p>
                         <div class="backup-actions"><button class="btn-backup" onclick="abrirModalFerias()"><i class="fa-solid fa-plus"></i> Marcar Férias</button><button class="btn-backup import" onclick="limparFerias()"><i class="fa-solid fa-trash"></i> Limpar Férias</button></div>
                     </div>
                     <div class="config-section">
                         <div class="config-section-title"><i class="fa-solid fa-shield-halved"></i> Backup e Restauração</div>
-                        <p style="font-size:0.75rem; color:#94a3b8; margin:0 0 4px 0; line-height:1.4;">Faça backup dos seus dados regularmente para não perder nada em atualizações.</p>
+                        <p style="font-size:0.75rem;color:#94a3b8;margin:0 0 4px 0;line-height:1.4;">Faça backup dos seus dados regularmente para não perder nada em atualizações.</p>
                         <div class="backup-actions">
                             <button class="btn-backup" onclick="exportarBackup()"><i class="fa-solid fa-download"></i> Exportar Dados</button>
                             <button class="btn-backup import" onclick="document.getElementById('import-file').click()"><i class="fa-solid fa-upload"></i> Importar Dados</button>
@@ -1028,8 +916,8 @@
                 const stDia = calcularValoresDia(chaveSel, semSel, mes, diaSelecionado, ano); const totalTrabalhado = minToHora(stDia.trab);
                 const feriadoDia = isFeriado(mes, diaSelecionado, ano); const isDomingo = semSel === 0; const isManual100 = regDia.feriadoManual === true; const isFer = estaDeFerias(chaveSel); const is100 = isDomingo || feriadoDia || isManual100;
                 const hoje = new Date(); const isHoje = (ano === hoje.getFullYear() && mes === hoje.getMonth() && diaSelecionado === hoje.getDate());
-                const totalBatidas = (regDia.ent1?1:0) + (regDia.sai1?1:0) + (regDia.ent2?1:0) + (regDia.sai2?1:0); const isBloqueado = isHoje && totalBatidas >= 4;
-                let textStatus = "Pressione para bater o ponto"; if (totalBatidas === 1) textStatus = "Pressione para registrar Início da Pausa"; if (totalBatidas === 2) textStatus = "Pressione para registrar Retorno da Pausa"; if (totalBatidas === 3) textStatus = "Pressione para registrar Saída Final"; if (isBloqueado) textStatus = "Expediente de hoje concluído!"; if (!isHoje) textStatus = "⚠️ Você está editando outro dia (use lançamento manual abaixo)"; if (isFer) textStatus = "🏖️ Este dia está marcado como FÉRIAS";
+                const totalBatidas = (regDia.ent1?1:0)+(regDia.sai1?1:0)+(regDia.ent2?1:0)+(regDia.sai2?1:0); const isBloqueado = isHoje && totalBatidas >= 4;
+                let textStatus = "Pressione para bater o ponto"; if (totalBatidas === 1) textStatus = "Pressione para registrar Início da Pausa"; if (totalBatidas === 2) textStatus = "Pressione para registrar Retorno da Pausa"; if (totalBatidas === 3) textStatus = "Pressione para registrar Saída Final"; if (isBloqueado) textStatus = "Expediente de hoje concluído!"; if (!isHoje) textStatus = "⚠️ Você está editando outro dia"; if (isFer) textStatus = "🏖️ Este dia está marcado como FÉRIAS";
                 const nomeDiaSel = diasNomesLongo[semSel]; const diaSemanaCurto = `${diasNomes[semSel]}, ${diaSelecionado.toString().padStart(2,'0')}/${(mes+1).toString().padStart(2,'0')}`; const podeMarcar100 = !isDomingo && !feriadoDia && !isFer;
 
                 corpo = `
@@ -1037,70 +925,66 @@
                     <div class="aba-title"><i class="fa-solid fa-fingerprint"></i> Bater Ponto / Lançamento</div>
                     <div class="bio-container">
                         <div class="day-picker">
-                            <button class="day-nav-btn" onclick="mudarDia(-1)" title="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
-                            <div class="day-center" onclick="toggleCalendario(event)" title="Clique para abrir o calendário">
+                            <button class="day-nav-btn" onclick="mudarDia(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="day-center" onclick="toggleCalendario(event)">
                                 <div class="day-number">${diaSelecionado.toString().padStart(2,'0')}<small>/${(mes+1).toString().padStart(2,'0')}</small></div>
-                                <div class="day-meta"><div class="day-weekday"><i class="fa-regular fa-calendar day-info-icon"></i>${nomeDiaSel} • ${ano}</div>${(isHoje || feriadoDia || isFer) ? `<div class="day-badges">${isHoje ? '<span class="badge-hoje">HOJE</span>' : ''}${feriadoDia ? `<span class="badge-feriado">${feriadoDia}</span>` : ''}${isFer ? '<span class="badge-ferias">🏖️ FÉRIAS</span>' : ''}</div>` : ''}</div>
+                                <div class="day-meta"><div class="day-weekday"><i class="fa-regular fa-calendar day-info-icon"></i>${nomeDiaSel} • ${ano}</div>${(isHoje||feriadoDia||isFer)?`<div class="day-badges">${isHoje?'<span class="badge-hoje">HOJE</span>':''}${feriadoDia?`<span class="badge-feriado">${feriadoDia}</span>`:''}${isFer?'<span class="badge-ferias">🏖️ FÉRIAS</span>':''}</div>`:''}</div>
                             </div>
-                            <button class="day-nav-btn" onclick="mudarDia(1)" title="Próximo dia"><i class="fa-solid fa-chevron-right"></i></button>
-                            ${!isHoje ? `<button class="btn-hoje-quick" onclick="irParaHoje()" title="Ir para hoje"><i class="fa-solid fa-calendar-day"></i> HOJE</button>` : ''}
+                            ${!isHoje?`<button class="btn-hoje-quick" onclick="irParaHoje()"><i class="fa-solid fa-calendar-day"></i> HOJE</button>`:`<button class="day-nav-btn" onclick="mudarDia(1)"><i class="fa-solid fa-chevron-right"></i></button>`}
                             <div id="calendar-popover" class="calendar-popover"></div>
                         </div>
-                        ${podeMarcar100 ? `<div class="action-row full"><button class="btn-100-neon ${isManual100 ? 'active' : ''}" onclick="toggleFeriadoManualDoDia()" title="${isManual100 ? 'Remover marcação 100%' : 'Marcar dia como 100%'}"><i class="fa-solid fa-bolt"></i><span>${isManual100 ? '100% Ativo' : 'Marcar 100%'}</span><span class="badge-off">${isManual100 ? 'ATIVO' : '100%'}</span></button></div>` : ''}
-                        ${isHoje && !isFer ? `<div style="text-align: center; margin-bottom: 20px;"><p style="color: #94a3b8; font-size: 0.9rem;" id="bio-date">Carregando data...</p><div style="font-size: 3.5rem; font-weight: 800; margin: 15px 0; font-variant-numeric: tabular-nums; letter-spacing: 2px;" id="bio-clock">--:--:--</div></div>` : !isFer ? `<div style="text-align: center; margin-bottom: 20px;"><p style="color: #f59e0b; font-size: 0.85rem; font-weight: 700;"><i class="fa-solid fa-pen-to-square"></i> Editando ${diaSemanaCurto}</p></div>` : `<div style="text-align: center; margin-bottom: 20px; padding: 20px; background: rgba(199,125,255,0.1); border-radius: 16px; border: 1px solid rgba(199,125,255,0.3);"><i class="fa-solid fa-umbrella-beach" style="font-size: 3rem; color: #C77DFF; margin-bottom: 10px;"></i><p style="color: #C77DFF; font-weight: 700; margin: 0;">Dia de Férias</p><p style="color: #94a3b8; font-size: 0.8rem; margin: 4px 0 0 0;">Nenhum registro necessário</p></div>`}
-                        ${!isFer ? `<div style="text-align: center;"><button id="fingerprint-btn" onclick="requestBiometrics()" class="fingerprint-btn ${(!isHoje || isBloqueado) ? '' : 'pulse'}" ${(!isHoje || isBloqueado) ? 'disabled' : ''}><i class="fa-solid fa-fingerprint"></i><div class="check-overlay"><i class="fa-solid fa-check-circle"></i></div></button><p id="bio-status" style="margin-top: 15px; color: ${(!isHoje || isBloqueado) ? '#94a3b8' : 'var(--primary)'}; font-weight: bold; font-size: 0.95rem;">${textStatus}</p></div>` : ''}
-                        ${!isFer ? `<div style="margin-top: 30px;"><h3 style="margin: 0 0 15px 0; font-size: 0.9rem; text-transform: uppercase; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px;">Registros do Dia <span style="float:right; color: #fff;">${totalBatidas}/4</span></h3>
-                            <div class="punch-row ${regDia.ent1 ? 'filled' : 'empty'}"><span><i class="fa-solid fa-arrow-right-to-bracket" style="color: #10b981; margin-right: 10px;"></i> Entrada 1</span><strong style="font-size: 1.1rem;">${regDia.ent1 || '--:--'}</strong></div>
-                            <div class="punch-row ${regDia.sai1 ? 'filled' : 'empty'}"><span><i class="fa-solid fa-mug-hot" style="color: #f59e0b; margin-right: 10px;"></i> Saída (Pausa)</span><strong style="font-size: 1.1rem;">${regDia.sai1 || '--:--'}</strong></div>
-                            <div class="punch-row ${regDia.ent2 ? 'filled' : 'empty'}"><span><i class="fa-solid fa-briefcase" style="color: #3b82f6; margin-right: 10px;"></i> Retorno (Pausa)</span><strong style="font-size: 1.1rem;">${regDia.ent2 || '--:--'}</strong></div>
-                            <div class="punch-row ${regDia.sai2 ? 'filled' : 'empty'}"><span><i class="fa-solid fa-arrow-right-from-bracket" style="color: #ef4444; margin-right: 10px;"></i> Saída Final</span><strong style="font-size: 1.1rem;">${regDia.sai2 || '--:--'}</strong></div>
+                        ${podeMarcar100?`<div class="action-row full"><button class="btn-100-neon ${isManual100?'active':''}" onclick="toggleFeriadoManualDoDia()"><i class="fa-solid fa-bolt"></i><span>${isManual100?'100% Ativo':'Marcar 100%'}</span><span class="badge-off">${isManual100?'ATIVO':'100%'}</span></button></div>`:''}
+                        ${isHoje&&!isFer?`<div style="text-align:center;margin-bottom:20px;"><p style="color:#94a3b8;font-size:0.9rem;" id="bio-date">Carregando data...</p><div style="font-size:3.5rem;font-weight:800;margin:15px 0;font-variant-numeric:tabular-nums;letter-spacing:2px;" id="bio-clock">--:--:--</div></div>`:!isFer?`<div style="text-align:center;margin-bottom:20px;"><p style="color:#f59e0b;font-size:0.85rem;font-weight:700;"><i class="fa-solid fa-pen-to-square"></i> Editando ${diaSemanaCurto}</p></div>`:`<div style="text-align:center;margin-bottom:20px;padding:20px;background:rgba(199,125,255,0.1);border-radius:16px;border:1px solid rgba(199,125,255,0.3);"><i class="fa-solid fa-umbrella-beach" style="font-size:3rem;color:#C77DFF;margin-bottom:10px;"></i><p style="color:#C77DFF;font-weight:700;margin:0;">Dia de Férias</p><p style="color:#94a3b8;font-size:0.8rem;margin:4px 0 0 0;">Nenhum registro necessário</p></div>`}
+                        ${!isFer?`<div style="text-align:center;"><button id="fingerprint-btn" onclick="requestBiometrics()" class="fingerprint-btn ${(!isHoje||isBloqueado)?'':'pulse'}" ${(!isHoje||isBloqueado)?'disabled':''}><i class="fa-solid fa-fingerprint"></i><div class="check-overlay"><i class="fa-solid fa-check-circle"></i></div></button><p id="bio-status" style="margin-top:15px;color:${(!isHoje||isBloqueado)?'#94a3b8':'var(--primary)'};font-weight:bold;font-size:0.95rem;">${textStatus}</p></div>`:''}
+                        ${!isFer?`<div style="margin-top:30px;"><h3 style="margin:0 0 15px 0;font-size:0.9rem;text-transform:uppercase;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;">Registros do Dia <span style="float:right;color:#fff;">${totalBatidas}/4</span></h3>
+                            <div class="punch-row ${regDia.ent1?'filled':'empty'}"><span><i class="fa-solid fa-arrow-right-to-bracket" style="color:#10b981;margin-right:10px;"></i> Entrada 1</span><strong style="font-size:1.1rem;">${regDia.ent1||'--:--'}</strong></div>
+                            <div class="punch-row ${regDia.sai1?'filled':'empty'}"><span><i class="fa-solid fa-mug-hot" style="color:#f59e0b;margin-right:10px;"></i> Saída (Pausa)</span><strong style="font-size:1.1rem;">${regDia.sai1||'--:--'}</strong></div>
+                            <div class="punch-row ${regDia.ent2?'filled':'empty'}"><span><i class="fa-solid fa-briefcase" style="color:#3b82f6;margin-right:10px;"></i> Retorno (Pausa)</span><strong style="font-size:1.1rem;">${regDia.ent2||'--:--'}</strong></div>
+                            <div class="punch-row ${regDia.sai2?'filled':'empty'}"><span><i class="fa-solid fa-arrow-right-from-bracket" style="color:#ef4444;margin-right:10px;"></i> Saída Final</span><strong style="font-size:1.1rem;">${regDia.sai2||'--:--'}</strong></div>
                         </div>
-                        <div class="manual-entry"><div class="manual-title"><i class="fa-solid fa-keyboard"></i> Lançamento Manual</div><div class="manual-fields"><div class="manual-field"><label for="manual-ent1">Entrada 1</label><input type="text" id="manual-ent1" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.ent1 || ''}" oninput="mascaraHora(this)"></div><div class="manual-field"><label for="manual-sai1">Saída Pausa</label><input type="text" id="manual-sai1" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.sai1 || ''}" oninput="mascaraHora(this)"></div><div class="manual-field"><label for="manual-ent2">Retorno Pausa</label><input type="text" id="manual-ent2" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.ent2 || ''}" oninput="mascaraHora(this)"></div><div class="manual-field"><label for="manual-sai2">Saída Final</label><input type="text" id="manual-sai2" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.sai2 || ''}" oninput="mascaraHora(this)"></div></div><div class="manual-actions"><button class="btn-manual-clear" onclick="limparManualPrimeiraTela()"><i class="fa-regular fa-trash-can"></i> Limpar</button><button class="btn-manual-save" onclick="salvarManualPrimeiraTela()"><i class="fa-regular fa-floppy-disk"></i> Salvar Horários</button></div></div>
-                        <div class="saldo-dia ${is100 ? 'is-100' : ''}"><span class="label">Saldo do Dia</span><span class="valor">${totalTrabalhado}</span></div>` : ''}
+                        <div class="manual-entry"><div class="manual-title"><i class="fa-solid fa-keyboard"></i> Lançamento Manual</div><div class="manual-fields"><div class="manual-field"><label>Entrada 1</label><input type="text" id="manual-ent1" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.ent1||''}" oninput="mascaraHora(this)"></div><div class="manual-field"><label>Saída Pausa</label><input type="text" id="manual-sai1" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.sai1||''}" oninput="mascaraHora(this)"></div><div class="manual-field"><label>Retorno Pausa</label><input type="text" id="manual-ent2" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.ent2||''}" oninput="mascaraHora(this)"></div><div class="manual-field"><label>Saída Final</label><input type="text" id="manual-sai2" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="${regDia.sai2||''}" oninput="mascaraHora(this)"></div></div><div class="manual-actions"><button class="btn-manual-clear" onclick="limparManualPrimeiraTela()"><i class="fa-regular fa-trash-can"></i> Limpar</button><button class="btn-manual-save" onclick="salvarManualPrimeiraTela()"><i class="fa-regular fa-floppy-disk"></i> Salvar Horários</button></div></div>
+                        <div class="saldo-dia ${is100?'is-100':''}"><span class="label">Saldo do Dia</span><span class="valor">${totalTrabalhado}</span></div>`:''}
                     </div>
                 </div>`;
             }
 
             document.getElementById('app').innerHTML = `<div class="container">
                 <header class="header-card">
-                    <div class="header-row-1"><div class="futuristic-logo"><svg viewBox="0 0 1024 620" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="neonBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#39C6FF"/><stop offset="100%" stop-color="#2E5BFF"/></linearGradient><linearGradient id="neonPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C77DFF"/><stop offset="100%" stop-color="#7B2EFF"/></linearGradient><linearGradient id="textGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3ACDFF"/><stop offset="100%" stop-color="#B15CFF"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="512" cy="310" r="220" stroke="url(#neonBlue)" stroke-width="26" fill="none" filter="url(#glow)" stroke-dasharray="1200" stroke-dashoffset="140"/><path d="M680 120 A220 220 0 0 1 785 280" stroke="url(#neonPurple)" stroke-width="30" fill="none" stroke-linecap="round" filter="url(#glow)"/><path d="M430 315 L505 390 L675 230" stroke="url(#textGradient)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)"/><rect x="500" y="120" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="500" y="458" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="328" y="292" width="42" height="14" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="654" y="292" width="42" height="14" rx="7" fill="#B15CFF" filter="url(#glow)"/><rect x="675" y="405" width="52" height="120" rx="10" fill="url(#neonBlue)" filter="url(#glow)"/><rect x="740" y="355" width="52" height="170" rx="10" fill="#7F8BFF" filter="url(#glow)"/><rect x="805" y="300" width="52" height="225" rx="10" fill="url(#neonPurple)" filter="url(#glow)"/><path d="M650 530 Q760 570 880 515" stroke="url(#neonBlue)" stroke-width="10" fill="none" stroke-linecap="round" filter="url(#glow)"/></svg></div><h1 class="brand-title">Check Ponto <span class="version-tag">v5.0</span></h1></div>
+                    <div class="header-row-1"><div class="futuristic-logo"><svg viewBox="0 0 1024 620" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="neonBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#39C6FF"/><stop offset="100%" stop-color="#2E5BFF"/></linearGradient><linearGradient id="neonPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C77DFF"/><stop offset="100%" stop-color="#7B2EFF"/></linearGradient><linearGradient id="textGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3ACDFF"/><stop offset="100%" stop-color="#B15CFF"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="512" cy="310" r="220" stroke="url(#neonBlue)" stroke-width="26" fill="none" filter="url(#glow)" stroke-dasharray="1200" stroke-dashoffset="140"/><path d="M680 120 A220 220 0 0 1 785 280" stroke="url(#neonPurple)" stroke-width="30" fill="none" stroke-linecap="round" filter="url(#glow)"/><path d="M430 315 L505 390 L675 230" stroke="url(#textGradient)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)"/><rect x="500" y="120" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="500" y="458" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="328" y="292" width="42" height="14" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="654" y="292" width="42" height="14" rx="7" fill="#B15CFF" filter="url(#glow)"/><rect x="675" y="405" width="52" height="120" rx="10" fill="url(#neonBlue)" filter="url(#glow)"/><rect x="740" y="355" width="52" height="170" rx="10" fill="#7F8BFF" filter="url(#glow)"/><rect x="805" y="300" width="52" height="225" rx="10" fill="url(#neonPurple)" filter="url(#glow)"/><path d="M650 530 Q760 570 880 515" stroke="url(#neonBlue)" stroke-width="10" fill="none" stroke-linecap="round" filter="url(#glow)"/></svg></div><h1 class="brand-title">Check Ponto <span class="version-tag">v5.2</span></h1></div>
                     <div class="date-stepper-big"><button class="btn-nav" onclick="mudarMes(-1)"><i class="fa-solid fa-chevron-left"></i></button><div class="date-display-big">${mesesNomes[mes]} ${ano}</div><button class="btn-nav" onclick="mudarMes(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
                     <div class="header-summary"><div class="header-summary-item normal"><div class="hs-label">Normal</div><div class="hs-value">${minToHora(cacheTotais.normal)}</div></div><div class="header-summary-item he50"><div class="hs-label">HE 50%</div><div class="hs-value">${minToHora(cacheTotais.extra50)}</div></div><div class="header-summary-item he100"><div class="hs-label">HE 100%</div><div class="hs-value">${minToHora(cacheTotais.extra100)}</div></div></div>
                     <div class="header-row-4"><button class="btn-primary" onclick="salvar()">💾 SALVAR</button></div>
                 </header>
-
                 <nav class="tabs-nav">
                     <button class="tab-btn ${abaAtiva==='bater_ponto'?'active':''}" onclick="mudarAba('bater_ponto')">PONTO</button>
                     <button class="tab-btn ${abaAtiva==='lancamentos'?'active':''}" onclick="mudarAba('lancamentos')">LANÇAMENTOS</button>
                     <button class="tab-btn ${abaAtiva==='dashboard'?'active':''}" onclick="mudarAba('dashboard')">DASHBOARD</button>
                     <button class="tab-btn ${abaAtiva==='relatorio'?'active':''}" onclick="mudarAba('relatorio')">RELATÓRIO</button>
+                    <button class="tab-btn ${abaAtiva==='recebimentos'?'active':''}" onclick="mudarAba('recebimentos')">RECEBIMENTOS</button>
                     <button class="tab-btn ${abaAtiva==='config'?'active':''}" onclick="mudarAba('config')">CONFIG</button>
                 </nav>
-
                 ${corpo}
-
-                <footer class="footer"><div class="footer-content"><span class="footer-text">Criado por <b>Deh Januário</b></span><span class="footer-brand">Check Ponto • v5.0 Premium</span></div></footer>
+                <footer class="footer"><div class="footer-content"><span class="footer-text">Criado por <b>Deh Januário</b></span><span class="footer-brand">Check Ponto • v5.2 Premium</span></div></footer>
                 <div id="toast" class="toast"></div>
             </div>`;
             
             if (abaAtiva === 'dashboard' || abaAtiva === 'relatorio') { setTimeout(initCharts, 100); }
         }
-
         window.salvarConfiguracoes = function() {
-            const cEl = document.getElementById('cfg-carga-semanal'); const jEl = document.getElementById('cfg-jornada'); const vhEl = document.getElementById('cfg-valor-hora'); const sbEl = document.getElementById('cfg-salario-base');
-            if (cEl) { const v = parseInt(cEl.value); if ([44, 42, 40].includes(v)) cargaHorariaSemanal = v; }
-            if (jEl) { const v = parseFloat(jEl.value.replace(',', '.')); if (!isNaN(v) && v > 0) jornadaDiaria = Math.round(v * 60); }
-            if (sbEl) { const v = parseFloat(sbEl.value.replace(',', '.')); salarioBaseMensal = (isNaN(v) || v <= 0) ? null : v; }
-            if (vhEl) { const v = parseFloat(vhEl.value.replace(',', '.')); if (!isNaN(v) && v > 0) valorHoraNormal = v; }
-            if (salarioBaseMensal !== null && salarioBaseMensal > 0) { valorHoraNormal = salarioBaseMensal / 220; if (vhEl) vhEl.value = valorHoraNormal.toFixed(2).replace('.', ','); }
+            const jEl = document.getElementById('cfg-jornada'); const vhEl = document.getElementById('cfg-valor-hora'); const sbEl = document.getElementById('cfg-salario-base'); const chEl = document.getElementById('cfg-carga-semanal');
+            if (jEl) { const v = parseFloat(jEl.value.replace(',','.')); if (!isNaN(v) && v > 0) jornadaDiaria = Math.round(v * 60); }
+            if (sbEl) { const v = parseFloat(sbEl.value.replace(',','.')); salarioBaseMensal = (isNaN(v) || v <= 0) ? null : v; }
+            if (vhEl) { const v = parseFloat(vhEl.value.replace(',','.')); if (!isNaN(v) && v > 0) valorHoraNormal = v; }
+            if (chEl) { const v = parseInt(chEl.value); if ([40,42,44].includes(v)) cargaHorariaSemanal = v; }
+            if (salarioBaseMensal !== null && salarioBaseMensal > 0) { valorHoraNormal = salarioBaseMensal / 220; if (vhEl) vhEl.value = valorHoraNormal.toFixed(2).replace('.',','); }
             salvarAuto(); recalcularTotais(); renderizar(); mostrarToast('✅ Configurações salvas!');
         };
 
         window.exportarBackup = function() {
-            const dados = { _meta: { app: 'CheckPonto', versao: 'v5.0', exportadoEm: new Date().toISOString(), chave: CHAVE_ATUAL }, registros: registros, jornadaDiaria: jornadaDiaria, valorHoraNormal: valorHoraNormal, salarioBaseMensal: salarioBaseMensal, observacoes: observacoes, ferias: ferias, extras: extras, cargaHorariaSemanal: cargaHorariaSemanal, salariosRecebidos: salariosRecebidos };
+            const dados = { _meta: { app: 'CheckPonto', versao: 'v5.2', exportadoEm: new Date().toISOString(), chave: CHAVE_ATUAL }, registros, jornadaDiaria, valorHoraNormal, salarioBaseMensal, observacoes, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos };
             const json = JSON.stringify(dados, null, 2); const blob = new Blob([json], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob);
-            const data = new Date(); const dia = data.getDate().toString().padStart(2,'0'); const mesStr = (data.getMonth() + 1).toString().padStart(2,'0'); const anoStr = data.getFullYear(); const hora = data.getHours().toString().padStart(2,'0'); const min = data.getMinutes().toString().padStart(2,'0');
-            const a = document.createElement('a'); a.href = url; a.download = `CheckPonto_Backup_${anoStr}-${mesStr}-${dia}_${hora}${min}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); mostrarToast('📥 Backup .json exportado!');
+            const d = new Date(); const dia = d.getDate().toString().padStart(2,'0'); const m = (d.getMonth()+1).toString().padStart(2,'0'); const a = d.getFullYear(); const h = d.getHours().toString().padStart(2,'0'); const mn = d.getMinutes().toString().padStart(2,'0');
+            const el = document.createElement('a'); el.href = url; el.download = `CheckPonto_Backup_${a}-${m}-${dia}_${h}${mn}.json`; document.body.appendChild(el); el.click(); document.body.removeChild(el); URL.revokeObjectURL(url); mostrarToast('📥 Backup .json exportado!');
         };
 
         window.importarBackup = function(event) {
@@ -1111,9 +995,10 @@
                     const dados = JSON.parse(e.target.result);
                     if (!dados || (!dados.registros && !dados.jornadaDiaria)) { mostrarToast('⚠️ Arquivo inválido!'); event.target.value = ''; return; }
                     const qtdRegistros = dados.registros ? Object.keys(dados.registros).length : 0;
-                    const msg = `⚠️ ATENÇÃO!\n\nIsso vai SUBSTITUIR todos os seus dados atuais pelos dados do arquivo:\n\n📅 Registros de ponto: ${qtdRegistros}\n🏖️ Férias marcadas: ${Object.keys(dados.ferias || {}).length}\n💰 Salários anotados: ${Object.keys(dados.salariosRecebidos || {}).length}\n\nDeseja continuar?`;
+                    const msg = `⚠️ ATENÇÃO!\n\nIsso vai SUBSTITUIR todos os seus dados atuais pelos dados do arquivo:\n\n📅 Registros de ponto: ${qtdRegistros}\n🏖️ Férias marcadas: ${Object.keys(dados.ferias||{}).length}\n\nDeseja continuar?`;
                     if (!confirm(msg)) { event.target.value = ''; return; }
-                    registros = dados.registros || {}; jornadaDiaria = dados.jornadaDiaria || 480; valorHoraNormal = dados.valorHoraNormal || 10.32; salarioBaseMensal = dados.salarioBaseMensal || null; observacoes = dados.observacoes || {}; ferias = dados.ferias || {}; extras = dados.extras || {}; cargaHorariaSemanal = dados.cargaHorariaSemanal || 44; salariosRecebidos = dados.salariosRecebidos || {};
+                    registros = dados.registros || {}; jornadaDiaria = dados.jornadaDiaria || 480; valorHoraNormal = dados.valorHoraNormal || 10.32; salarioBaseMensal = dados.salarioBaseMensal || null; observacoes = dados.observacoes || {}; ferias = dados.ferias || {}; extras = dados.extras || {}; salariosRecebidos = dados.salariosRecebidos || {}; salariosBrutos = dados.salariosBrutos || {}; salariosLiquidos = dados.salariosLiquidos || {}; cargaHorariaSemanal = dados.cargaHorariaSemanal || 44;
+                    if (Object.keys(salariosLiquidos).length === 0 && Object.keys(salariosRecebidos).length > 0) salariosLiquidos = Object.assign({}, salariosRecebidos);
                     salvarAuto(); recalcularTotais(); renderizar(); mostrarToast(`✅ Backup restaurado! ${qtdRegistros} registros.`);
                 } catch (err) { console.error(err); mostrarToast('❌ Erro ao ler arquivo!'); }
                 event.target.value = '';
@@ -1122,9 +1007,75 @@
             reader.readAsText(file);
         };
 
-        window.mudarMes = mudarMes; window.salvar = salvar; window.mudarAba = mudarAba; window.exportarPDF = exportarPDF; window.requestBiometrics = requestBiometrics; window.salvarObservacao = salvarObservacao; window.toggleFeriadoManual = toggleFeriadoManual; window.toggleFeriadoManualDoDia = toggleFeriadoManualDoDia; window.abrirModalFerias = abrirModalFerias; window.limparFerias = limparFerias; window.salvarManualPrimeiraTela = salvarManualPrimeiraTela; window.limparManualPrimeiraTela = limparManualPrimeiraTela; window.mascaraHora = mascaraHora; window.mascaraDinheiro = mascaraDinheiro; window.mudarDia = mudarDia; window.irParaHoje = irParaHoje; window.toggleCalendario = toggleCalendario; window.calMudarMes = calMudarMes; window.selecionarDiaCalendario = selecionarDiaCalendario; window.salvarConfiguracoes = salvarConfiguracoes; window.salvarAuto = salvarAuto; window.exportarBackup = exportarBackup; window.importarBackup = importarBackup; window.mudarMesRelatorio = mudarMesRelatorio; window.exportarCSV = exportarCSV; window.salvarRecebimento = salvarRecebimento;
+        function requestBiometrics() {
+            const chave = `${ano}-${mes}-${diaSelecionado}`;
+            const hoje = new Date();
+            const isHoje = (ano === hoje.getFullYear() && mes === hoje.getMonth() && diaSelecionado === hoje.getDate());
+            if (!isHoje) return;
+            const reg = registros[chave] || {};
+            const totalBatidas = (reg.ent1?1:0)+(reg.sai1?1:0)+(reg.ent2?1:0)+(reg.sai2?1:0);
+            if (totalBatidas >= 4) { mostrarToast('⚠️ Expediente de hoje concluído!'); return; }
 
-        recalcularTotais(); renderizar(); 
+            const modal = document.getElementById('biometric-modal');
+            const status = document.getElementById('auth-status');
+            const prog = document.getElementById('auth-progress');
+            const btn = document.getElementById('fingerprint-btn');
+            if (!modal || !btn) return;
+
+            modal.style.display = 'flex';
+            status.innerText = 'Toque no sensor...';
+            prog.style.width = '0%';
+
+            setTimeout(() => { status.innerText = 'Lendo impressão digital...'; prog.style.width = '60%'; }, 300);
+
+            setTimeout(() => {
+                status.innerText = 'Autenticado! ✅';
+                prog.style.width = '100%';
+                btn.classList.add('animate-check');
+                const agora = new Date();
+                const hhmm = `${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
+                if (!registros[chave]) registros[chave] = {};
+                const r = registros[chave];
+                if (!r.ent1) r.ent1 = hhmm;
+                else if (!r.sai1) r.sai1 = hhmm;
+                else if (!r.ent2) r.ent2 = hhmm;
+                else if (!r.sai2) r.sai2 = hhmm;
+                salvarAuto(); recalcularTotais();
+
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    btn.classList.remove('animate-check');
+                    prog.style.width = '0%';
+                    renderizar();
+                    mostrarToast('✅ Ponto registrado: ' + hhmm);
+                }, 900);
+            }, 1600);
+        }
+
+        function atualizarRelogio() {
+            const clockEl = document.getElementById('bio-clock');
+            const dateEl = document.getElementById('bio-date');
+            if (!clockEl) return;
+            const agora = new Date();
+            clockEl.innerText = agora.toLocaleTimeString('pt-BR');
+            if (dateEl) {
+                const diasLongo = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+                dateEl.innerText = `${diasLongo[agora.getDay()]}, ${agora.getDate()} de ${mesesNomes[agora.getMonth()]} de ${agora.getFullYear()}`;
+            }
+        }
+        setInterval(atualizarRelogio, 1000);
+
+        window.mudarMes = mudarMes; window.salvar = salvar; window.mudarAba = mudarAba; window.exportarPDF = exportarPDF;
+        window.requestBiometrics = requestBiometrics; window.salvarObservacao = salvarObservacao; window.toggleFeriadoManual = toggleFeriadoManual;
+        window.toggleFeriadoManualDoDia = toggleFeriadoManualDoDia; window.abrirModalFerias = abrirModalFerias; window.limparFerias = limparFerias;
+        window.salvarManualPrimeiraTela = salvarManualPrimeiraTela; window.limparManualPrimeiraTela = limparManualPrimeiraTela;
+        window.mascaraHora = mascaraHora; window.mascaraDinheiro = mascaraDinheiro; window.mudarDia = mudarDia; window.irParaHoje = irParaHoje;
+        window.toggleCalendario = toggleCalendario; window.calMudarMes = calMudarMes; window.selecionarDiaCalendario = selecionarDiaCalendario;
+        window.salvarConfiguracoes = salvarConfiguracoes; window.salvarAuto = salvarAuto; window.exportarBackup = exportarBackup;
+        window.importarBackup = importarBackup; window.mudarMesRelatorio = mudarMesRelatorio; window.exportarCSV = exportarCSV;
+
+        recalcularTotais(); renderizar();
+        setTimeout(atualizarRelogio, 100);
     })();
 </script>
 </body>
