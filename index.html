@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Check Ponto v5.3 - Smart Edition</title>
+    <title>Check Ponto v5.3.1 - Smart Edition</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
@@ -150,10 +150,6 @@
         .btn-100-neon.active { background: linear-gradient(135deg, #39C6FF, #B15CFF); border-color: transparent; box-shadow: 0 0 25px rgba(177, 92, 255, 0.5), 0 0 50px rgba(57, 198, 255, 0.3); animation: glowPulse100 2.5s ease-in-out infinite; }
         .btn-100-neon.active .badge-off { background: rgba(255,255,255,0.25); color: #fff; border-color: rgba(255,255,255,0.3); }
         @keyframes glowPulse100 { 0%, 100% { box-shadow: 0 0 25px rgba(177, 92, 255, 0.5), 0 0 50px rgba(57, 198, 255, 0.3); } 50% { box-shadow: 0 0 35px rgba(177, 92, 255, 0.7), 0 0 70px rgba(57, 198, 255, 0.45); } }
-        .btn-ausencia { background: linear-gradient(135deg, rgba(57, 198, 255, 0.1), rgba(123, 46, 255, 0.1)); color: #fff; border: 1px solid rgba(57, 198, 255, 0.3); border-radius: 14px; padding: 12px 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s ease; cursor: pointer; }
-        .btn-ausencia:hover { background: linear-gradient(135deg, rgba(57, 198, 255, 0.2), rgba(123, 46, 255, 0.2)); box-shadow: 0 0 25px rgba(57, 198, 255, 0.35); transform: translateY(-1px); }
-        .btn-ausencia.justificada.active { background: linear-gradient(135deg, #39C6FF, #7B2EFF); border-color: transparent; box-shadow: 0 0 25px rgba(57, 198, 255, 0.5); }
-        .btn-ausencia.injustificada.active { background: linear-gradient(135deg, #ef4444, #7B2EFF); border-color: transparent; box-shadow: 0 0 25px rgba(239, 68, 68, 0.5); }
         .ausencia-selector { margin-bottom: 18px; }
         .ausencia-selector-label { font-size: 0.7rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
         .ausencia-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -348,30 +344,79 @@
         let calMesAberto = mes; let calAnoAberto = ano;
         let relMesSelecionado = mes; let relAnoSelecionado = ano;
 
-        const CHAVE_ATUAL = 'folhaPonto_v5.3';
-        const CHAVES_ANTIGAS = ['folhaPonto_v5.2','folhaPonto_v5.1','folhaPonto_v5.0','folhaPonto_v4.9','folhaPonto_v4.8','folhaPonto_v4.7','folhaPonto_v4.6','folhaPonto_v4.5','folhaPonto_v4.4','folhaPonto_v4.3','folhaPonto_v4.2','folhaPonto_v4.1','folhaPonto_v4.0','folhaPonto_v2.9','folhaPonto_v2'];
+        const CHAVE_ATUAL = 'folhaPonto_v5.3.1';
+        const CHAVES_ANTIGAS = ['folhaPonto_v5.3','folhaPonto_v5.2','folhaPonto_v5.1','folhaPonto_v5.0','folhaPonto_v4.9','folhaPonto_v4.8','folhaPonto_v4.7','folhaPonto_v4.6','folhaPonto_v4.5','folhaPonto_v4.4','folhaPonto_v4.3','folhaPonto_v4.2','folhaPonto_v4.1','folhaPonto_v4.0','folhaPonto_v2.9','folhaPonto_v2'];
         
         let dadosRecuperados = false; let chaveOrigem = null;
-        
-        for (const chave of CHAVES_ANTIGAS) {
-            const conteudo = localStorage.getItem(chave);
-            if (conteudo) {
+
+        // ============================================================
+        // MIGRAÇÃO EM CADEIA SEGURA
+        // ============================================================
+        // 1. Se a chave ATUAL já tem dados, usa ela e ignora as antigas.
+        // 2. Se a chave ATUAL não existe, procura a mais recente das antigas,
+        //    copia para a atual e MANTÉM a antiga como backup.
+        // 3. A chave atual NUNCA é sobrescrita por migração em boots futuros.
+        // ============================================================
+        (function migrarDados() {
+            const conteudoAtual = localStorage.getItem(CHAVE_ATUAL);
+            if (conteudoAtual) {
+                // Já tem dados na versão atual — usa ela
+                try {
+                    const p = JSON.parse(conteudoAtual);
+                    if (p && (p.registros || p.jornadaDiaria)) {
+                        registros = p.registros || {};
+                        jornadaDiaria = p.jornadaDiaria || 480;
+                        valorHoraNormal = p.valorHoraNormal || 10.32;
+                        salarioBaseMensal = p.salarioBaseMensal || null;
+                        observacoes = p.observacoes || {};
+                        ferias = p.ferias || {};
+                        extras = p.extras || {};
+                        cargaHorariaSemanal = p.cargaHorariaSemanal || 44;
+                        salariosRecebidos = p.salariosRecebidos || {};
+                        salariosBrutos = p.salariosBrutos || {};
+                        salariosLiquidos = p.salariosLiquidos || {};
+                        return; // ← NÃO migra mais nada
+                    }
+                } catch(e) {
+                    console.warn('Erro ao ler dados da versão atual:', e);
+                }
+            }
+
+            // Chave atual não existe (ou está corrompida) → tenta migrar da mais recente antiga
+            for (const chave of CHAVES_ANTIGAS) {
+                const conteudo = localStorage.getItem(chave);
+                if (!conteudo) continue;
                 try {
                     const p = JSON.parse(conteudo);
                     if (p && (p.registros || p.jornadaDiaria)) {
-                        registros = p.registros || {}; jornadaDiaria = p.jornadaDiaria || 480; valorHoraNormal = p.valorHoraNormal || 10.32; salarioBaseMensal = p.salarioBaseMensal || null; observacoes = p.observacoes || {}; ferias = p.ferias || {}; extras = p.extras || {}; cargaHorariaSemanal = p.cargaHorariaSemanal || 44; salariosRecebidos = p.salariosRecebidos || {};
+                        registros = p.registros || {};
+                        jornadaDiaria = p.jornadaDiaria || 480;
+                        valorHoraNormal = p.valorHoraNormal || 10.32;
+                        salarioBaseMensal = p.salarioBaseMensal || null;
+                        observacoes = p.observacoes || {};
+                        ferias = p.ferias || {};
+                        extras = p.extras || {};
+                        cargaHorariaSemanal = p.cargaHorariaSemanal || 44;
+                        salariosRecebidos = p.salariosRecebidos || {};
                         salariosBrutos = p.salariosBrutos || {};
                         salariosLiquidos = p.salariosLiquidos || {};
+                        // Migração de dados antigos → líquido
                         if (Object.keys(salariosLiquidos).length === 0 && Object.keys(salariosRecebidos).length > 0) {
                             salariosLiquidos = Object.assign({}, salariosRecebidos);
                         }
-                        dadosRecuperados = true; chaveOrigem = chave;
-                        if (chave !== CHAVE_ATUAL) { localStorage.setItem(CHAVE_ATUAL, JSON.stringify({ registros, jornadaDiaria, valorHoraNormal, observacoes, salarioBaseMensal, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos })); }
-                        break;
+                        dadosRecuperados = true;
+                        chaveOrigem = chave;
+                        // Copia para a chave atual (a antiga é preservada como backup)
+                        localStorage.setItem(CHAVE_ATUAL, JSON.stringify({
+                            registros, jornadaDiaria, valorHoraNormal, observacoes,
+                            salarioBaseMensal, ferias, extras, cargaHorariaSemanal,
+                            salariosRecebidos, salariosBrutos, salariosLiquidos
+                        }));
+                        return;
                     }
                 } catch(e) {}
             }
-        }
+        })();
         
         setTimeout(() => { if (dadosRecuperados && chaveOrigem && chaveOrigem !== CHAVE_ATUAL) { mostrarToast(`✅ Dados recuperados de ${chaveOrigem}!`); } }, 500);
         
@@ -480,7 +525,7 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('p', 'mm', 'a4');
             doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.setTextColor(57, 198, 255); doc.text("CHECK PONTO", 20, 20);
-            doc.setFontSize(10); doc.setTextColor(100, 100, 100); doc.text(`Relatório v5.3 • Gerado em ${new Date().toLocaleDateString()}`, 20, 28); doc.line(20, 32, 190, 32);
+            doc.setFontSize(10); doc.setTextColor(100, 100, 100); doc.text(`Relatório v5.3.1 • Gerado em ${new Date().toLocaleDateString()}`, 20, 28); doc.line(20, 32, 190, 32);
             doc.setFontSize(11); doc.setTextColor(0, 0, 0); doc.text(`Período: ${mesesNomes[mes]} de ${ano}`, 20, 42); doc.text(`Jornada: ${Math.floor(jornadaDiaria/60)}h | Valor Hora: R$ ${valorHoraNormal.toFixed(2)}`, 110, 42);
             const tableBody = [];
             for (let d = 1; d <= diasNoMes(ano, mes); d++) {
@@ -497,7 +542,7 @@
                 doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(80,80,80);
                 const splitObs = doc.splitTextToSize(obsText, 170); doc.text(splitObs, 20, finalY + 8);
             }
-            doc.save(`CheckPonto_v53_${mesesNomes[mes]}_${ano}.pdf`);
+            doc.save(`CheckPonto_v531_${mesesNomes[mes]}_${ano}.pdf`);
             mostrarToast("📄 PDF Exportado com Sucesso!");
         }
 
@@ -916,7 +961,7 @@
 
             document.getElementById('app').innerHTML = `<div class="container">
                 <header class="header-card">
-                    <div class="header-row-1"><div class="futuristic-logo"><svg viewBox="0 0 1024 620" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="neonBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#39C6FF"/><stop offset="100%" stop-color="#2E5BFF"/></linearGradient><linearGradient id="neonPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C77DFF"/><stop offset="100%" stop-color="#7B2EFF"/></linearGradient><linearGradient id="textGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3ACDFF"/><stop offset="100%" stop-color="#B15CFF"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="512" cy="310" r="220" stroke="url(#neonBlue)" stroke-width="26" fill="none" filter="url(#glow)" stroke-dasharray="1200" stroke-dashoffset="140"/><path d="M680 120 A220 220 0 0 1 785 280" stroke="url(#neonPurple)" stroke-width="30" fill="none" stroke-linecap="round" filter="url(#glow)"/><path d="M430 315 L505 390 L675 230" stroke="url(#textGradient)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)"/><rect x="500" y="120" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="500" y="458" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="328" y="292" width="42" height="14" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="654" y="292" width="42" height="14" rx="7" fill="#B15CFF" filter="url(#glow)"/><rect x="675" y="405" width="52" height="120" rx="10" fill="url(#neonBlue)" filter="url(#glow)"/><rect x="740" y="355" width="52" height="170" rx="10" fill="#7F8BFF" filter="url(#glow)"/><rect x="805" y="300" width="52" height="225" rx="10" fill="url(#neonPurple)" filter="url(#glow)"/><path d="M650 530 Q760 570 880 515" stroke="url(#neonBlue)" stroke-width="10" fill="none" stroke-linecap="round" filter="url(#glow)"/></svg></div><h1 class="brand-title">Check Ponto <span class="version-tag">v5.3</span></h1></div>
+                    <div class="header-row-1"><div class="futuristic-logo"><svg viewBox="0 0 1024 620" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="neonBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#39C6FF"/><stop offset="100%" stop-color="#2E5BFF"/></linearGradient><linearGradient id="neonPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C77DFF"/><stop offset="100%" stop-color="#7B2EFF"/></linearGradient><linearGradient id="textGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3ACDFF"/><stop offset="100%" stop-color="#B15CFF"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="512" cy="310" r="220" stroke="url(#neonBlue)" stroke-width="26" fill="none" filter="url(#glow)" stroke-dasharray="1200" stroke-dashoffset="140"/><path d="M680 120 A220 220 0 0 1 785 280" stroke="url(#neonPurple)" stroke-width="30" fill="none" stroke-linecap="round" filter="url(#glow)"/><path d="M430 315 L505 390 L675 230" stroke="url(#textGradient)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)"/><rect x="500" y="120" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="500" y="458" width="14" height="42" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="328" y="292" width="42" height="14" rx="7" fill="#46CFFF" filter="url(#glow)"/><rect x="654" y="292" width="42" height="14" rx="7" fill="#B15CFF" filter="url(#glow)"/><rect x="675" y="405" width="52" height="120" rx="10" fill="url(#neonBlue)" filter="url(#glow)"/><rect x="740" y="355" width="52" height="170" rx="10" fill="#7F8BFF" filter="url(#glow)"/><rect x="805" y="300" width="52" height="225" rx="10" fill="url(#neonPurple)" filter="url(#glow)"/><path d="M650 530 Q760 570 880 515" stroke="url(#neonBlue)" stroke-width="10" fill="none" stroke-linecap="round" filter="url(#glow)"/></svg></div><h1 class="brand-title">Check Ponto <span class="version-tag">v5.3.1</span></h1></div>
                     <div class="date-stepper-big"><button class="btn-nav" onclick="mudarMes(-1)"><i class="fa-solid fa-chevron-left"></i></button><div class="date-display-big">${mesesNomes[mes]} ${ano}</div><button class="btn-nav" onclick="mudarMes(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
                     <div class="header-summary"><div class="header-summary-item normal"><div class="hs-label">Normal</div><div class="hs-value">${minToHora(cacheTotais.normal)}</div></div><div class="header-summary-item he50"><div class="hs-label">HE 50%</div><div class="hs-value">${minToHora(cacheTotais.extra50)}</div></div><div class="header-summary-item he100"><div class="hs-label">HE 100%</div><div class="hs-value">${minToHora(cacheTotais.extra100)}</div></div></div>
                     <div class="header-row-4"><button class="btn-primary" onclick="salvar()">💾 SALVAR</button></div>
@@ -930,7 +975,7 @@
                     <button class="tab-btn ${abaAtiva==='config'?'active':''}" onclick="mudarAba('config')">CONFIG</button>
                 </nav>
                 ${corpo}
-                <footer class="footer"><div class="footer-content"><span class="footer-text">Criado por <b>Deh Januário</b></span><span class="footer-brand">Check Ponto • v5.3 Premium</span></div></footer>
+                <footer class="footer"><div class="footer-content"><span class="footer-text">Criado por <b>Deh Januário</b></span><span class="footer-brand">Check Ponto • v5.3.1 Premium</span></div></footer>
                 <div id="toast" class="toast"></div>
             </div>`;
             
@@ -947,7 +992,7 @@
         };
 
         window.exportarBackup = function() {
-            const dados = { _meta: { app: 'CheckPonto', versao: 'v5.3', exportadoEm: new Date().toISOString(), chave: CHAVE_ATUAL }, registros, jornadaDiaria, valorHoraNormal, salarioBaseMensal, observacoes, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos };
+            const dados = { _meta: { app: 'CheckPonto', versao: 'v5.3.1', exportadoEm: new Date().toISOString(), chave: CHAVE_ATUAL }, registros, jornadaDiaria, valorHoraNormal, salarioBaseMensal, observacoes, ferias, extras, cargaHorariaSemanal, salariosRecebidos, salariosBrutos, salariosLiquidos };
             const json = JSON.stringify(dados, null, 2); const blob = new Blob([json], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob);
             const d = new Date(); const dia = d.getDate().toString().padStart(2,'0'); const m = (d.getMonth()+1).toString().padStart(2,'0'); const a = d.getFullYear(); const h = d.getHours().toString().padStart(2,'0'); const mn = d.getMinutes().toString().padStart(2,'0');
             const el = document.createElement('a'); el.href = url; el.download = `CheckPonto_Backup_${a}-${m}-${dia}_${h}${mn}.json`; document.body.appendChild(el); el.click(); document.body.removeChild(el); URL.revokeObjectURL(url); mostrarToast('📥 Backup .json exportado!');
