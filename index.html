@@ -352,15 +352,9 @@
         // ============================================================
         // MIGRAÇÃO EM CADEIA SEGURA
         // ============================================================
-        // 1. Se a chave ATUAL já tem dados, usa ela e ignora as antigas.
-        // 2. Se a chave ATUAL não existe, procura a mais recente das antigas,
-        //    copia para a atual e MANTÉM a antiga como backup.
-        // 3. A chave atual NUNCA é sobrescrita por migração em boots futuros.
-        // ============================================================
         (function migrarDados() {
             const conteudoAtual = localStorage.getItem(CHAVE_ATUAL);
             if (conteudoAtual) {
-                // Já tem dados na versão atual — usa ela
                 try {
                     const p = JSON.parse(conteudoAtual);
                     if (p && (p.registros || p.jornadaDiaria)) {
@@ -375,14 +369,10 @@
                         salariosRecebidos = p.salariosRecebidos || {};
                         salariosBrutos = p.salariosBrutos || {};
                         salariosLiquidos = p.salariosLiquidos || {};
-                        return; // ← NÃO migra mais nada
+                        return;
                     }
-                } catch(e) {
-                    console.warn('Erro ao ler dados da versão atual:', e);
-                }
+                } catch(e) { console.warn('Erro ao ler dados da versão atual:', e); }
             }
-
-            // Chave atual não existe (ou está corrompida) → tenta migrar da mais recente antiga
             for (const chave of CHAVES_ANTIGAS) {
                 const conteudo = localStorage.getItem(chave);
                 if (!conteudo) continue;
@@ -400,13 +390,11 @@
                         salariosRecebidos = p.salariosRecebidos || {};
                         salariosBrutos = p.salariosBrutos || {};
                         salariosLiquidos = p.salariosLiquidos || {};
-                        // Migração de dados antigos → líquido
                         if (Object.keys(salariosLiquidos).length === 0 && Object.keys(salariosRecebidos).length > 0) {
                             salariosLiquidos = Object.assign({}, salariosRecebidos);
                         }
                         dadosRecuperados = true;
                         chaveOrigem = chave;
-                        // Copia para a chave atual (a antiga é preservada como backup)
                         localStorage.setItem(CHAVE_ATUAL, JSON.stringify({
                             registros, jornadaDiaria, valorHoraNormal, observacoes,
                             salarioBaseMensal, ferias, extras, cargaHorariaSemanal,
@@ -774,13 +762,16 @@
                 const diffNormal = (mesAtual.normal - mesAnterior.normal) / 60; const diffHE50 = (mesAtual.extra50 - mesAnterior.extra50) / 60; const diffHE100 = (mesAtual.extra100 - mesAnterior.extra100) / 60;
                 function fmtDiff(v) { const sinal = v > 0 ? '+' : ''; const txt = sinal + v.toFixed(1) + 'h'; let arrow, cls; if (v > 0.5) { arrow = '▲'; cls = 'up'; } else if (v < -0.5) { arrow = '▼'; cls = 'down'; } else { arrow = '—'; cls = 'same'; } return `<span class="cmp-diff ${cls}">${arrow} ${txt}</span>`; }
                 const nomeMesAnt = mesesNomes[mAnt].substring(0,3);
+                const valorNormal = cacheTotais.normal / 60 * valorHoraNormal;
+                const valorHE50 = cacheTotais.extra50 / 60 * valorHoraNormal * 1.5;
+                const valorHE100 = cacheTotais.extra100 / 60 * valorHoraNormal * 2.0;
                 corpo = `
                 <div class="aba-card">
                     <div class="aba-title"><i class="fa-solid fa-chart-pie"></i> Dashboard do Mês</div>
                     <div class="stats-grid">
-                        <div class="stat-box blue"><span class="stat-label">Normal</span><div class="stat-val">${minToHora(cacheTotais.normal)}</div></div>
-                        <div class="stat-box pink"><span class="stat-label">Extra 50%</span><div class="stat-val">${minToHora(cacheTotais.extra50)}</div></div>
-                        <div class="stat-box purple"><span class="stat-label">Extra 100%</span><div class="stat-val">${minToHora(cacheTotais.extra100)}</div></div>
+                        <div class="stat-box blue"><span class="stat-label">Normal</span><div class="stat-val">${minToHora(cacheTotais.normal)}</div><div class="stat-money">R$ ${fmtMoeda(valorNormal)}</div></div>
+                        <div class="stat-box pink"><span class="stat-label">Extra 50%</span><div class="stat-val">${minToHora(cacheTotais.extra50)}</div><div class="stat-money" style="color:#ec4899;">R$ ${fmtMoeda(valorHE50)}</div></div>
+                        <div class="stat-box purple"><span class="stat-label">Extra 100%</span><div class="stat-val">${minToHora(cacheTotais.extra100)}</div><div class="stat-money" style="color:#8b5cf6;">R$ ${fmtMoeda(valorHE100)}</div></div>
                         <div class="stat-box orange"><span class="stat-label">Total Geral</span><div class="stat-val">${minToHora(cacheTotais.trab)}</div></div>
                     </div>
                     <div class="chart-card" style="height:250px;margin-top:20px;margin-bottom:20px;"><canvas id="chartDist"></canvas></div>
